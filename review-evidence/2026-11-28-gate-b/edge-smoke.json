@@ -1,0 +1,14 @@
+{
+  "observed_at_utc": "2026-11-28T09:23:16.968Z",
+  "platform": "win32",
+  "command": "node review-evidence/2026-11-28-gate-b/edge-smoke.mjs edge-smoke",
+  "browser": "Microsoft Edge headless",
+  "fixture": "F1 db-down",
+  "checks": {
+    "read_only_label": true,
+    "mysql_unavailable_detail": true
+  },
+  "dom": "edge-smoke-dom.txt",
+  "dom_sha256": "f9f0d6c677a5942c980581ff27d02a68afed63feb4e79a51fda73d303c3cff42",
+  "scratch_removed": true
+}

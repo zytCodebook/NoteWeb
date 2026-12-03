@@ -1,0 +1,32 @@
+[
+    {
+        "mode":  "editor",
+        "exitCode":  1,
+        "durationMs":  646,
+        "outcome":  "Docker engine preflight: access denied"
+    },
+    {
+        "mode":  "benchmark",
+        "exitCode":  1,
+        "durationMs":  2623,
+        "outcome":  "Docker engine preflight: access denied"
+    },
+    {
+        "mode":  "release",
+        "exitCode":  1,
+        "durationMs":  593,
+        "outcome":  "Docker engine preflight: access denied"
+    },
+    {
+        "mode":  "project",
+        "exitCode":  1,
+        "durationMs":  2653,
+        "outcome":  "Docker engine preflight: access denied"
+    },
+    {
+        "mode":  "release-fixture",
+        "exitCode":  1,
+        "durationMs":  2694,
+        "outcome":  "Docker engine preflight: access denied"
+    }
+]

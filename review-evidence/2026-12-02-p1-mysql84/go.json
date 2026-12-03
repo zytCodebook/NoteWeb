@@ -1,0 +1,5 @@
+{
+  "failure": "Docker engine preflight: access denied",
+  "durationMs": 425,
+  "checks": []
+}

@@ -1,0 +1,22 @@
+{
+  "runtime": "embedded Go binary",
+  "database": "8.4.13",
+  "databaseFixture": {
+    "mode": "docker",
+    "version": "8.4.13",
+    "ngramTokenSize": 2,
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_0900_ai_ci",
+    "imageId": "sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00"
+  },
+  "browser": "Edg/158.0.4370.45",
+  "binarySHA256": "d401a8cb33a1615e26fc4c6561bfd176213af26f914f738dbb7228fd7835c645",
+  "checks": [
+    "Workbench New Note and blank canonical file",
+    "AC-02 source, safe preview, Mermaid fallback, image limits, staged image and published assets",
+    "AC-03 layout fallbacks, toolbar and keyboard overlays, focus, light/dark, and reading links",
+    "AC-04 tabs, caret, autosave restart, compare, Save as Copy, discard tombstone, all close actions, and newer edits during Save",
+    "Read-only, pending schema and database outage preserve the in-browser buffer",
+    "Database outage leaves tree and document readable and rejects creation with 503 E_DB_UNAVAILABLE"
+  ]
+}

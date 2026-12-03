@@ -1,0 +1,81 @@
+{
+  "mode": "benchmark",
+  "environment": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-14650HX",
+    "logicalCPUs": 24,
+    "memoryGiB": 32,
+    "node": "v24.16.0",
+    "go": "go version go1.26.6 windows/amd64",
+    "database": {
+      "version": "8.4.13",
+      "ngramTokenSize": 2
+    }
+  },
+  "profile": "test-only byte-exact on generated NTFS roots; regular app index, storage and HTTP handlers",
+  "corpus": {
+    "notes": 10000,
+    "directories": 100,
+    "corpusBytes": 7009271
+  },
+  "coldIndexMs": 28594,
+  "targets": {
+    "coldIndexMs": 60000,
+    "queryP95Ms": 300
+  },
+  "queries": {
+    "filename": {
+      "samples": 21,
+      "medianMs": 131.003,
+      "p95Ms": 181.083,
+      "maxMs": 196.113
+    },
+    "title": {
+      "samples": 21,
+      "medianMs": 126.527,
+      "p95Ms": 181.578,
+      "maxMs": 184.146
+    },
+    "tag": {
+      "samples": 21,
+      "medianMs": 124.166,
+      "p95Ms": 135.429,
+      "maxMs": 178.599
+    },
+    "body_ngram": {
+      "samples": 21,
+      "medianMs": 117.778,
+      "p95Ms": 172.239,
+      "maxMs": 181.31
+    },
+    "single_han": {
+      "samples": 21,
+      "medianMs": 125.317,
+      "p95Ms": 173.632,
+      "maxMs": 179.712
+    },
+    "tag_filter": {
+      "samples": 21,
+      "medianMs": 95.385,
+      "p95Ms": 158.173,
+      "maxMs": 171.334
+    },
+    "tag_only": {
+      "samples": 21,
+      "medianMs": 54.153,
+      "p95Ms": 85.069,
+      "maxMs": 112.021
+    }
+  },
+  "databaseFixture": {
+    "mode": "docker",
+    "version": "8.4.13",
+    "ngramTokenSize": 2,
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_0900_ai_ci",
+    "imageId": "sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00"
+  },
+  "binarySHA256": "c3cc186407b0d249aac9b10133cb99dd10a232165bb8910339d9d4676184d92c"
+}

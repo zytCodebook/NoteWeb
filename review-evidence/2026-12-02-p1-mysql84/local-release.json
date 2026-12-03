@@ -1,0 +1,52 @@
+{
+  "mode": "release",
+  "runtime": "embedded production executable",
+  "database": "8.0.42",
+  "ngramTokenSize": 2,
+  "browser": "Edg/158.0.4370.45",
+  "node": "v24.16.0",
+  "go": "go version go1.26.6 windows/amd64",
+  "git": "git version 2.54.0.windows.1",
+  "binarySHA256": "29baf01724c78f46f6a738a9d1c51f35ab3cc4d9beb88c6c27aaeeeb243d87ca",
+  "binaryVersion": {
+    "version": "devel",
+    "schemaVersion": 4
+  },
+  "platform": "win32",
+  "release": "10.0.26200",
+  "architecture": "x64",
+  "restrictedRunner": true,
+  "blocks": [
+    {
+      "id": "AC-01",
+      "reason": "path_key_fold_unconfirmed",
+      "missing": "Keyword/tag hits and same-name differentiation on the production executable."
+    },
+    {
+      "id": "AC-07",
+      "reason": "trusted_git_present",
+      "missing": "Missing-Git branch on the installed Windows production executable. Covered by the Go fixture."
+    }
+  ],
+  "checks": [
+    "AC-01 first-use registration, read-only guards, tab/caret/buffer retention and search scope controls",
+    "AC-07 rename rekeys tab and recents; Trash conflict and confirmation; byte-exact restore; real Git paging, unchanged snapshot and subdirectory rejection",
+    "AC-07 missing-Git UI via simulated API response; normal note reading and saving remain usable",
+    "AC-05 project creation and details, binding, task/test shortcuts, scoped tree, recent context and position, and read-only inheritance",
+    "AC-06 shared editor evidence, inherited and project rules, escaped references, identical preview/clipboard/download bytes, preserved AGENTS.md",
+    "P1-PROJECT-01 stale revision rejected and reloaded; rebind clears export references, preserves tabs, requires shortcut reselection, and permits unbound export"
+  ],
+  "gitSnapshotSHA256": "6024f234db88c5a469093bfa2969794bb64065744a8c6b97469e6ff332b1debb",
+  "gitFileCount": 39,
+  "workspaceProfileReasons": [
+    "path_key_fold_unconfirmed",
+    "path_key_fold_unconfirmed"
+  ],
+  "databaseFixture": {
+    "mode": "local",
+    "version": "8.0.42",
+    "ngramTokenSize": 2,
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_0900_ai_ci"
+  }
+}

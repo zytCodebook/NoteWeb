@@ -1,0 +1,37 @@
+{
+  "mode": "release-fixture",
+  "runtime": "embedded fixture executable with synthetic profiles",
+  "database": "8.0.42",
+  "ngramTokenSize": 2,
+  "browser": "Edg/158.0.4370.45",
+  "node": "v24.16.0",
+  "go": "go version go1.26.6 windows/amd64",
+  "git": "git version 2.54.0.windows.1",
+  "binarySHA256": "70d7203475b36a617f463d3e582bf4cbd3f86f8ef579be29af495a6a38caf927",
+  "platform": "win32",
+  "release": "10.0.26200",
+  "architecture": "x64",
+  "restrictedRunner": true,
+  "blocks": [
+    {
+      "id": "AC-07",
+      "reason": "trusted_git_present",
+      "missing": "Missing-Git branch on the installed Windows production executable. Covered by the Go fixture."
+    }
+  ],
+  "checks": [
+    "AC-01 keyword and tag-only search, workspace scope, and same-name result disambiguation",
+    "AC-01 first-use registration, read-only guards, tab/caret/buffer retention and search scope controls",
+    "AC-07 rename rekeys tab and recents; Trash conflict and confirmation; byte-exact restore; real Git paging, unchanged snapshot and subdirectory rejection",
+    "AC-07 missing-Git UI via simulated API response; normal note reading and saving remain usable",
+    "AC-05 project creation and details, binding, task/test shortcuts, scoped tree, recent context and position, and read-only inheritance",
+    "AC-06 shared editor evidence, inherited and project rules, escaped references, identical preview/clipboard/download bytes, preserved AGENTS.md",
+    "P1-PROJECT-01 stale revision rejected and reloaded; rebind clears export references, preserves tabs, requires shortcut reselection, and permits unbound export"
+  ],
+  "gitSnapshotSHA256": "432af56b41f4f4910b928b3c747b78ad5c9274c795ebafcc96320ad03a8ee44d",
+  "gitFileCount": 39,
+  "workspaceProfileReasons": [
+    "path_key_profile_mismatch",
+    "path_key_profile_mismatch"
+  ]
+}

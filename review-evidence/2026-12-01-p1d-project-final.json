@@ -1,0 +1,17 @@
+{
+  "mode": "project",
+  "database": "8.0.42",
+  "ngramTokenSize": 2,
+  "browser": "Edg/158.0.4370.45",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "runtime": "Embedded Go fixture binary",
+  "restrictedRunner": true,
+  "platform": "win32",
+  "release": "10.0.26200",
+  "architecture": "x64",
+  "checks": [
+    "AC-05 project creation and details, binding, task/test shortcuts, scoped tree/MySQL search, recent context and position, and read-only inheritance",
+    "AC-06 shared editor evidence, inherited and project rules, escaped references, identical preview/clipboard/download bytes, preserved AGENTS.md",
+    "P1-PROJECT-01 stale revision rejected and reloaded; rebind clears export references, preserves tabs, requires shortcut reselection, and permits unbound export"
+  ]
+}

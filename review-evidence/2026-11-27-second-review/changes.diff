@@ -1,0 +1,842 @@
+diff --git a/before/AGENTS.md b/after/AGENTS.md
+index 6e82e5a..c4ef0fe 100644
+--- a/before/AGENTS.md
++++ b/after/AGENTS.md
+@@ -95,10 +95,12 @@ the owner can verify nothing changed.
+ Without Git metadata, freeze two scoped document snapshots and compare their files with
+ `git diff --no-index` when Git is available or an equivalent file comparison. Record the
+ ordered path list and both hashes with the comparison, outside the hashed snapshots. For a
+-document manifest, sort the allowlisted repository-relative paths ordinally with `/`
+-separators. For each, write its UTF-8 path, a NUL, the lowercase SHA-256 of its exact file
+-bytes, and an LF. Compute SHA-256 over the concatenated UTF-8 records. Record this encoding
+-with the evidence. Older reported hashes need their original manifest for comparison.
++document manifest, fix the reviewed document set for the batch and record its repository-relative
++paths. Sort those paths ordinally with `/` separators. For each, write its UTF-8 path, a NUL,
++the lowercase SHA-256 of its exact bytes, and an LF. Compute SHA-256 over the concatenated
++UTF-8 records. The local review set and the Gemini upload allowlist serve different purposes.
++Keep review evidence outside the reviewed snapshots and apply §4 to any external batch.
++Older reported hashes need their original manifest for comparison.
+ 
+ DSH must not be given: credentials, `.env` files, database dumps, user note content, or
+ anything outside the repository.
+diff --git a/before/README.md b/after/README.md
+index 1d816cb..9975511 100644
+--- a/before/README.md
++++ b/after/README.md
+@@ -50,7 +50,7 @@ See the [PRD](docs/PRD.md#7-functional-requirements) for numbered requirements a
+ | [docs/PLAN-PHASE0.md](docs/PLAN-PHASE0.md) | Gate A and Gate B tasks and acceptance criteria |
+ | [docs/PLAN-PHASE1.md](docs/PLAN-PHASE1.md) | Proposed v1.0 delivery slices, test cases, and risk validation |
+ | [docs/DECISION-LEDGER.md](docs/DECISION-LEDGER.md) | D1–D13 and S1–S22 mapped to ADRs and status |
+-| [docs/LOCAL-MYSQL-SETUP.md](docs/LOCAL-MYSQL-SETUP.md) | MySQL 8.0 local setup and verification |
++| [docs/LOCAL-MYSQL-SETUP.md](docs/LOCAL-MYSQL-SETUP.md) | Approved-version MySQL provisioning and local verification |
+ | [docs/adr/](docs/adr/README.md) | Architecture decision records |
+ | [AGENTS.md](AGENTS.md) | Agent roles, permissions, review and upload rules |
+ 
+diff --git a/before/docs/ARCHITECTURE.md b/after/docs/ARCHITECTURE.md
+index c471c9d..9d8d3cb 100644
+--- a/before/docs/ARCHITECTURE.md
++++ b/after/docs/ARCHITECTURE.md
+@@ -212,8 +212,7 @@ data directory:
+ 
+ ```
+ <appdata>/<instance>/
+-  <workspace registry file>   workspace IDs, canonical roots, volume/file identity,
+-                              access mode, capabilities, path_key_profile
++  catalog.json               proposed versioned registry, projects, bindings and rules
+   instance.json              instance ID and schema expectations
+   journal/<workspace_id>.jsonl        durable intent log (ADR-0003)
+   journal/<workspace_id>.checkpoint   replay position
+@@ -242,6 +241,7 @@ covers the catalog, drafts, permissions, format changes, backups, and publicatio
+ 
+ Health is reported as `status: ok | degraded`, with `db: up | down` and
+ `schema: current | pending`, plus a `reasons[]` array for typed causes (FR-9 and FR-10).
++The dirty and newer-schema elaboration below is [proposed in ADR-0008](adr/0008-migrations-and-degraded-startup.md#proposed-amendment-2--2026-11-27).
+ 
+ ```
+ STARTING → CONFIG → DB PROBE → SCHEMA CHECK → ok
+@@ -338,7 +338,8 @@ The mandatory invariant, from ADR-0007 Amendment 3:
+      the source to `payload` with the audited cross-root primitive. The move *is* the source
+      deletion, so the manifest is durable before it happens.
+    - **Cross volume:** stream-copy to `payload.part`, flush it, verify its hash, publish it,
+-     publish and flush the manifest, re-verify the source, then unlink the source.
++     publish and flush the manifest, then re-verify the source. Source removal depends
++     on the [proposed final-boundary check](adr/0007-trash-and-restore.md#proposed-external-writer-addendum--2026-11-27).
+ 3. Folder and file flushes follow the platform rules in ADR-0007 §4. Windows has no directory
+    flush, so the design never depends on a surviving directory entry — it depends on being able
+    to classify the outcome and on never destroying the last copy.
+@@ -347,7 +348,8 @@ The mandatory invariant, from ADR-0007 Amendment 3:
+ 5. Recovery reconciles the source with the entry (ADR-0003 Amendment 3 §2):
+    - source present, entry absent → not published: **do not delete**; republish or abandon;
+    - source present, entry valid (both hash to the recorded value) → published but unlink
+-     pending: complete the unlink;
++     pending: complete the unlink only after the same final-boundary check. Otherwise
++     retain both objects and keep the operation pending for review;
+    - source absent, entry valid → complete the deletion;
+    - source changed since the intent → abandon; the newer file wins;
+    - entry invalid or contradictory → quarantine; **never delete the source**.
+diff --git a/before/docs/DATABASE.md b/after/docs/DATABASE.md
+index fb88121..9229a82 100644
+--- a/before/docs/DATABASE.md
++++ b/after/docs/DATABASE.md
+@@ -3,7 +3,7 @@
+ | Field | Value |
+ |---|---|
+ | Document | Database Design |
+-| Version | 1.5 (feasibility review) |
++| Version | 1.6 (second feasibility review) |
+ | Date | 2026-11-27 |
+ | Status | For Gate A approval |
+ 
+@@ -142,12 +142,20 @@ Deliberate consequences:
+   `rel_path` to the newest spelling and preserves the row (and `id`). It is not a
+   delete-and-insert.
+ 
+-**Open for conformance testing:** profile names alone cannot detect a change in the effective
+-folding or normalization behavior. Before shipping persistent keys, version the canonical
+-algorithm and compare its version and each supported volume profile at startup and rebuild.
+-Evaluate a stable folding table or an explicit versioned implementation against real volumes.
+-Treat a mismatch as a read-only/rebuild condition. The proposed fingerprint and encoding
+-details require a reviewed ADR amendment before a change to `PATH_KEY_BYTES` (§3.2).
++**Proposed for conformance testing:** profile names alone cannot detect a change in effective
++folding. The [ADR-0002 addendum](adr/0002-filesystem-authority.md#proposed-folding-version-addendum--2026-11-27)
++proposes the following v2 representation. Each field or segment is NUL-terminated.
++
++```text
++"dk.pathkey.v2" 0x00 PROFILE_ID 0x00 FOLD_VERSION 0x00 FOLD(s1) 0x00 … FOLD(sn) 0x00
++```
++
++Evaluate a stable folding table or a versioned implementation against real volumes. The
++candidate registry and `app_meta` both record the profile and version. On mismatch, retain
++the workspace and private drafts, make the old index unavailable, and publish rebuilt rows,
++profile, version, and generation in the same transaction (§7.1). Choose the exact table and
++validate private reference recovery in P1-FS-02 before adopting v2. Section 3.2 remains the
++accepted v1 representation during review.
+ 
+ ### 3.4 Collision handling
+ 
+@@ -462,7 +470,8 @@ or retry is pending.
+ - Applied by `devknowledge migrate up`. Startup never runs DDL (ADR-0008 Amendment 1).
+   The migration tool manages `schema_migrations`. The Gate B migration creates `app_meta`.
+   Stop the serving process before an upgrade and acquire the proposed shared writer lock.
+-- Treat unset, older, dirty, or newer-than-supported migration state as read-only with a
++- Under the [proposed ADR-0008 amendment](adr/0008-migrations-and-degraded-startup.md#proposed-amendment-2--2026-11-27),
++  treat unset, older, dirty, or newer-than-supported migration state as read-only with a
+   distinct reason. Show `migrate up` only for clean unapplied/older schemas. A dirty schema
+   requires inspection and an operator-led forward fix or rebuild of the derived store. A
+   newer schema requires a compatible binary. Startup and recovery never force a version.
+@@ -572,7 +581,7 @@ state alone, because a crash can occur between the state write and the effect it
+ | Source | Trash object | Interpretation | Action |
+ |---|---|---|---|
+ | exists, hash `== source_hash` | absent | Publication never completed | **Do not delete.** Retry the publication from the source (§11.5), or `ABANDONED` if the operation is superseded |
+-| exists, hash `== source_hash` | manifest valid, payload hash `== source_hash` | Published; unlink did not stick | Complete the deletion: unlink the source, finish the index step |
++| exists, hash `== source_hash` | manifest valid, payload hash `== source_hash` | Published; unlink did not stick | Apply the proposed ADR-0007 final-boundary check before source removal. Preserve both objects if the operation cannot safely proceed. |
+ | absent | manifest valid, payload hash `== source_hash` | Fully applied | Finish the index step, then `COMPLETED` |
+ | exists, hash ≠ `source_hash` | any | File changed after the intent (newer state) | `ABANDONED`; keep the source; never publish or delete |
+ | exists | manifest missing, corrupt, or payload hash ≠ `source_hash` | Contradictory | `QUARANTINED`; **never delete the source**, never purge |
+@@ -685,7 +694,7 @@ The checkpoint (`<workspace_id>.checkpoint`) is an optimization, not a source of
+ - When MySQL returns, replay index steps through §11.6 and advance to `COMPLETED`.
+ - A note in that window is readable from its file and reported `pending`; search may omit it.
+ 
+-## 12. MySQL 8.0 local setup
++## 12. Local MySQL setup
+ 
+ See [LOCAL-MYSQL-SETUP.md](LOCAL-MYSQL-SETUP.md) for the verified setup procedure, including the
+ Docker and Windows-native paths, the DSN, and the post-setup verification sequence.
+diff --git a/before/docs/DECISION-LEDGER.md b/after/docs/DECISION-LEDGER.md
+index 07c98bd..2136fc9 100644
+--- a/before/docs/DECISION-LEDGER.md
++++ b/after/docs/DECISION-LEDGER.md
+@@ -3,7 +3,7 @@
+ | Field | Value |
+ |---|---|
+ | Document | Decision ledger |
+-| Version | 1.3 (feasibility review) |
++| Version | 1.4 (second feasibility review) |
+ | Date | 2026-11-27 |
+ | Status | For Gate A approval |
+ 
+@@ -169,7 +169,7 @@ fresh-build sequence still require the Gate B verification.
+ | FA-M-08 | major | [Migration handling](DATABASE.md#9-migrations-m3) defines clean pending, dirty and newer schema behavior. Verify the bootstrap classifier and P1-MIG-01. | Codex | open |
+ | FA-M-09 | major | [Derived metadata limits](DATABASE.md#5-conventions) distinguish display truncation from identity preservation. Verify oversized values in P1-META-01. | Codex | fixed |
+ | FA-M-10 | major | [Git scope proposal](adr/0006-git-read-only.md#proposed-workspace-scope-verification) covers optional Git and registered subdirectories. Validate P1-GIT-01. | Codex | open |
+-| FA-M-11 | major | [Gate B automation](PLAN-PHASE0.md#76-verification-automation-proposal) and [Phase 1 verification](PLAN-PHASE1.md#4-automation-and-completion-evidence) separate bootstrap checks from product E2E and fault tests. CI hosting and executable results are pending. | Codex | open |
++| FA-M-11 | major | [Gate B automation](PLAN-PHASE0.md#76-verification-runner-and-optional-ci) and [Phase 1 verification](PLAN-PHASE1.md#4-automation-and-completion-evidence) separate bootstrap checks from product E2E and fault tests. CI hosting and executable results are pending. | Codex | open |
+ | FA-M-12 | major | [Phase 1 plan](PLAN-PHASE1.md) sets delivery slices, dependencies and evidence. Estimates and platform availability depend on prototype results. | Codex / Owner | open |
+ | FA-M-13 | major | [Review protocol](../AGENTS.md#3-deepseek-harness-review-protocol) defines a reproducible manifest and snapshot diff without Git. The current audit digest matched. Git initialization or a committed baseline requires a separate owner decision. | Owner | open |
+ | FA-M-14 | major | [Review policy](../AGENTS.md#4-gemini-desktop-review-protocol) explicitly assigns the full Gate A set to local owner review and the allowlisted subset to Gemini. | Codex | fixed |
+@@ -192,6 +192,37 @@ document what can be traced. They do not assign a guessed severity or substitute
+ | F-2026-11-25-08 | The authorization names the batch. An item-specific source is missing. | unverified |
+ | F-2026-11-25-09 | ADR-0003 Amendment 2 and DATABASE §11.10 record deferral of aggressive compaction. | original review unverified |
+ 
++### 5.3 Second feasibility review (2026-11-27)
++
++The audit's 30-document hash `563169079d3bc80a1ac984ebfdc47ba62ee0c339a657bf63d363f21c004c9f27`
++matched the tree before this remediation. The exact reviewed path set, before/after hashes,
++and local document diff are recorded alongside the frozen snapshots. They are separate from
++the Gemini upload allowlist.
++
++[Before manifest](../review-evidence/2026-11-27-second-review/before.json) ·
++[After manifest](../review-evidence/2026-11-27-second-review/after.json) ·
++[Document diff](../review-evidence/2026-11-27-second-review/changes.diff).
++
++Local probes with network disabled returned `pnpm --version` = `11.25.0`,
++`corepack --version` = `0.35.0`, and `corepack pnpm --version` = `12.23.0`. These observations
++describe different launchers. B4 will pin the chosen version and record the invocation.
++
++| ID | Severity | Disposition and evidence | Owner | State |
++|---|---|---|---|---|
++| N-01 | blocking | The [runbook](LOCAL-MYSQL-SETUP.md) takes the approved version and identifies the existing 8.0 container as preflight evidence. The deployment version decision remains FA-B-02. | Owner | open |
++| N-02 | major | [ADR-0008 proposed amendment 2](adr/0008-migrations-and-degraded-startup.md#proposed-amendment-2--2026-11-27) records dirty/ahead behavior. Related designs identify its proposal status. | Owner / Codex | open |
++| N-03 | major | [PRD portability](PRD.md#10-open-questions) discloses the current denial of tagged cloud placeholders. P1-FS-01 and an owner decision govern any expanded support. | Owner / Codex | open |
++| N-04 | major | [ADR-0007 proposed addendum](adr/0007-trash-and-restore.md#proposed-external-writer-addendum--2026-11-27) applies a final-boundary check to live and replayed source removal. A platform primitive and runtime proof remain due in P1-WRITE-02 and P1-TRASH-01. | Codex | open |
++| N-05 | major | [ADR-0002 proposed addendum](adr/0002-filesystem-authority.md#proposed-folding-version-addendum--2026-11-27) and DATABASE §3.3 specify `FOLD_VERSION` in candidate v2. The folding implementation and conformance evidence remain open. | Codex | open |
++| N-06 | major | [Gate B §7.6](PLAN-PHASE0.md#76-verification-runner-and-optional-ci) requires a versioned verification runner. Code and results are Gate B work. Hosted CI setup remains a separate owner choice. | Codex / Owner | open |
++| N-07 | major | [Gate B §7.6](PLAN-PHASE0.md#76-verification-runner-and-optional-ci) defines clean source evidence for a Git checkout or manifest-verified export. The current document evidence excludes Git history; repository initialization remains a separate choice. | Codex | fixed |
++| N-08 | major | [AGENTS §3](../AGENTS.md#3-deepseek-harness-review-protocol) distinguishes the review set from upload permissions. This section records the manifest pair and diff for the exact reviewed document set. | Codex | fixed |
++| N-09 | major | [MySQL §§3–5](LOCAL-MYSQL-SETUP.md#3-create-database-and-user) separate 3306 and 3307 and specify the TCP peer check and `CURRENT_USER()` validation. The eventual application grant is exercised in Gate B. | Codex | fixed |
++| N-10 | minor | [Phase 1 slices](PLAN-PHASE1.md#1-delivery-slices) distinguish partial scenarios and include P1-D before the complete release suite. | Codex | fixed |
++
++FA-B-01 remains open for the November 25 original report or an owner risk disposition.
++FA-B-02 remains open for the supported MySQL decision. This review leaves Gate A pending.
++
+ ## 6. Out-of-scope confirmations
+ 
+ This remediation is documentation only. No application code, Go module, `package.json`,
+diff --git a/before/docs/DESIGN-WORKBENCH.md b/after/docs/DESIGN-WORKBENCH.md
+index 393cf5c..aff8d53 100644
+--- a/before/docs/DESIGN-WORKBENCH.md
++++ b/after/docs/DESIGN-WORKBENCH.md
+@@ -85,8 +85,15 @@ If a search or navigation request returns after its view has changed, discard th
+ An in-flight save belongs to its document and still updates that document's session result.
+ Key an opened document by its server identity before creating a second tab for a spelling
+ variant. If an external rename or removal breaks the key, preserve the original draft under
+-the recorded identity and offer comparison when possible, copy, or explicit discard. Remapping
+-or recovery after in-app rename and delete is part of the filesystem detail in §8.
++the recorded identity and offer comparison when possible, copy, or explicit discard.
++
++For in-app rename, the proposed v1.0 flow resolves any dirty buffer, persisted draft, or staged
++image first through Save, Discard Changes, or Cancel. The server rechecks draft state and the
++expected revision under writer exclusion. A failed save or rename preserves the current
++reference and draft. After a successful rename the browser rekeys open tabs and recent
++positions from the returned canonical identity. Reconcile saved relative assets before a
++cross-directory rename. External rename retains the draft under its original key and offers
++an explicit copy flow. Verify the proposed behavior in P1-EDIT-01.
+ 
+ ## 3. Save, draft, and conflict flow
+ 
+diff --git a/before/docs/DESIGN-WORKSPACE-ACCESS.md b/after/docs/DESIGN-WORKSPACE-ACCESS.md
+index 090a5b2..ac75551 100644
+--- a/before/docs/DESIGN-WORKSPACE-ACCESS.md
++++ b/after/docs/DESIGN-WORKSPACE-ACCESS.md
+@@ -3,8 +3,8 @@
+ | Field | Value |
+ |---|---|
+ | Document | Design: workspace access |
+-| Version | 1.4 (Gate A remediation R-2, 2026-11-25) |
+-| Date | 2026-11-25 |
++| Version | 1.5 (second feasibility review) |
++| Date | 2026-11-27 |
+ | Status | Design for Gate A; **implementation deferred to Phase 1 (initial v1.0)** |
+ 
+ ## Decision status vocabulary
+@@ -281,7 +281,9 @@ state, not a lost file.
+ 
+ ## 10. Open questions
+ 
+-- Registry file format (TOML vs JSON) and exact location under the application data directory.
++- The [local data design](DESIGN-LOCAL-DATA.md#1-application-data) proposes a versioned
++  `catalog.json` for the registry and related local state. Validate its schema and atomic
++  publication before confirming the implementation.
+ - Network drives: which volume and file-ID checks remain meaningful; currently read-only only.
+ - Long paths: the policy is decided in ADR-0005 Amendment 2 §5 (root-relative opens up to the
+   configured limit, `E_PATH_INVALID` beyond it); which Windows builds have the long-path policy
+diff --git a/before/docs/LOCAL-MYSQL-SETUP.md b/after/docs/LOCAL-MYSQL-SETUP.md
+index 5369b1d..77887e6 100644
+--- a/before/docs/LOCAL-MYSQL-SETUP.md
++++ b/after/docs/LOCAL-MYSQL-SETUP.md
+@@ -1,211 +1,154 @@
+-# DevKnowledge — Local MySQL 8.0 Setup
++# DevKnowledge — Local MySQL Setup
+ 
+ | Field | Value |
+ |---|---|
+ | Document | Local MySQL setup guide |
+-| Version | 1.3 (local Docker deployment) |
++| Version | 1.4 (second feasibility review) |
+ | Date | 2026-11-27 |
+ | Status | For Gate A approval |
+ 
+-A concise, reproducible setup for the Phase 1 local runtime. The application never installs
+-or manages MySQL; it expects a reachable 8.0 instance and a DSN.
++DevKnowledge connects to an external local MySQL instance. Before provisioning for Gate B,
++use the version selected in the [owner decision](adr/0001-stack-baseline.md#proposed-database-version-review--2026-11-27).
++MySQL 8.4 LTS is the current candidate. The verified 8.0.46 container is Gate A evidence.
++Record the approved version, compatible client, and exact image tag or digest before preparing
++the engineering instance.
+ 
+-Two installation paths are separate on purpose: **Docker** (any OS, disposable, reproducible)
+-and **Windows native** (a service that survives reboots and is what a desktop user will have).
+-Both use the same project database and verification flow. Use the host port published by
+-the selected instance in the DSN.
++| Route | Host endpoint | Server port |
++|---|---|---|
++| Docker on the NoteWeb Windows host | `127.0.0.1:3307` | `3306` in the container |
++| Windows native | `127.0.0.1:3306` | `3306` |
+ 
+ ## 1. Docker installation
+ 
+-Requirements: Docker Desktop or Docker Engine with the Compose plugin, and permission to bind
+-a local port.
++After approval, use a free loopback port and a new volume for a new server baseline.
++Pin `NOTEWEB_MYSQL_IMAGE` to the approved MySQL tag or digest. Supply a privileged operator's
++private Docker secret file as `NOTEWEB_MYSQL_ROOT_PASSWORD_FILE`. Keep it outside the repository.
++These commands are for a newly provisioned Gate B instance. Confirm the selected name, port,
++and volume are available before running them.
+ 
+ **POSIX**
+ 
+ ```sh
+ docker run -d --name devknowledge-mysql \
+-  -p 127.0.0.1:3306:3306 \
+-  -v devknowledge-mysql-data:/var/lib/mysql \
+-  -e MYSQL_ROOT_PASSWORD='change-me-root' \
+-  -e MYSQL_DATABASE=devknowledge \
+-  -e MYSQL_USER=devknowledge \
+-  -e MYSQL_PASSWORD='change-me-too' \
+-  mysql:8.0 \
+-  --character-set-server=utf8mb4 \
+-  --collation-server=utf8mb4_0900_ai_ci \
+-  --ngram_token_size=2
++  --publish 127.0.0.1:3307:3306 \
++  --volume devknowledge-mysql-data:/var/lib/mysql \
++  --mount "type=bind,src=$NOTEWEB_MYSQL_ROOT_PASSWORD_FILE,dst=/run/secrets/mysql-root,readonly" \
++  --env MYSQL_ROOT_PASSWORD_FILE=/run/secrets/mysql-root \
++  --env MYSQL_ROOT_HOST=localhost \
++  "$NOTEWEB_MYSQL_IMAGE" --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+ ```
+ 
+-**Windows PowerShell** (same arguments; PowerShell needs the line continuation backtick)
++**Windows PowerShell**
+ 
+ ```powershell
+-docker run -d --name devknowledge-mysql `
+-  -p 127.0.0.1:3306:3306 `
+-  -v devknowledge-mysql-data:/var/lib/mysql `
+-  -e MYSQL_ROOT_PASSWORD='change-me-root' `
+-  -e MYSQL_DATABASE=devknowledge `
+-  -e MYSQL_USER=devknowledge `
+-  -e MYSQL_PASSWORD='change-me-too' `
+-  mysql:8.0 `
+-  --character-set-server=utf8mb4 `
+-  --collation-server=utf8mb4_0900_ai_ci `
+-  --ngram_token_size=2
++$dockerArgs = @(
++  'run', '-d', '--name', 'devknowledge-mysql',
++  '--publish', '127.0.0.1:3307:3306',
++  '--volume', 'devknowledge-mysql-data:/var/lib/mysql',
++  '--mount', "type=bind,src=$env:NOTEWEB_MYSQL_ROOT_PASSWORD_FILE,dst=/run/secrets/mysql-root,readonly",
++  '--env', 'MYSQL_ROOT_PASSWORD_FILE=/run/secrets/mysql-root',
++  '--env', 'MYSQL_ROOT_HOST=localhost',
++  $env:NOTEWEB_MYSQL_IMAGE,
++  '--character-set-server=utf8mb4', '--collation-server=utf8mb4_0900_ai_ci'
++)
++docker @dockerArgs
+ ```
+ 
+-Notes that matter:
+-
+-- **Bind to `127.0.0.1`, never `0.0.0.0`.** A database on a laptop must not listen on the LAN.
+-- Pin `mysql:8.0`. `latest` breaks the 8.0 requirement silently, and 5.7 and MariaDB are not
+-  supported (ngram full-text and collation behavior differ).
+-- The named volume `devknowledge-mysql-data` keeps the instance across container recreation.
+-  Deleting it is the "drop everything" reset.
+-- `--ngram_token_size=2` is the default; stating it makes CJK tokenization explicit and
+-  reproducible.
+-- Wait for readiness before creating anything:
+-
+-  ```sh
+-  docker exec devknowledge-mysql mysqladmin ping -h 127.0.0.1 -u root -p'change-me-root' --wait=30
+-  ```
+-
+-  ```powershell
+-  docker exec devknowledge-mysql mysqladmin ping -h 127.0.0.1 -u root -p'change-me-root' --wait=30
+-  ```
+-
+-  A container that is merely `Up` is not necessarily accepting connections.
++Check `docker port devknowledge-mysql 3306/tcp` for the loopback mapping. Verify server readiness
++from the administrative socket before configuring the application account in §3. The named
++volume holds persistent server data. The selected search implementation determines whether
++the operator needs to configure an ngram token size.
+ 
+ ### Local NoteWeb container
+ 
+-The selected local instance is `noteweb-mysql`, published at `127.0.0.1:3307` with data in
+-`noteweb-mysql-data`. It runs MySQL 8.0.46 from `mysql:8.0` with `utf8mb4`. The Windows
+-MySQL80 service occupies port 3306. Use port 3307 in the NoteWeb DSN when configuring Gate B.
++The verified preflight instance is `noteweb-mysql` at `127.0.0.1:3307`, with data in
++`noteweb-mysql-data`. It runs MySQL 8.0.46 with `utf8mb4`. Windows MySQL80 uses port 3306.
++The [Gate A database evidence](PLAN-PHASE0.md#111-gate-a-database-evidence) is scoped to this
++instance. After the owner selects a supported version, use a separate volume for any new
++baseline and preserve the existing evidence. Resolve port reuse before starting a replacement.
+ 
+-Docker operators can open an administrative session through Unix-socket authentication inside
+-the container.
++Docker operators can open the preflight instance's administrative session through its
++Unix-socket account.
+ 
+ ```powershell
+ docker exec -it --user 0:0 noteweb-mysql mysql --protocol=socket --user=noteweb_admin
+ ```
+ 
+-The Gate A [database evidence](PLAN-PHASE0.md#111-gate-a-database-evidence) covers this instance.
+-Treat it as the verified 8.0 preflight instance while the
+-[supported baseline decision](adr/0001-stack-baseline.md#proposed-database-version-review--2026-11-27)
+-is open. For Gate B, use the approved version and create the project database and application
+-account using §3. Verify the host
+-seen by MySQL for the Docker connection when setting the account's host grant, then test the
+-connection using §6.1.
+-
+ ## 2. Windows native installation
+ 
+-1. Download **MySQL Installer 8.0.x** from the MySQL community downloads page.
+-2. Choose **Server only** (you do not need Workbench, Router, or Connectors).
+-3. Configuration:
+-   - Config type **Development Computer**; port **3306**; do not open the firewall for a
+-     local-only install.
+-   - Authentication: **Strong Password Encryption** (`caching_sha2_password`). The Go driver
+-     supports it; do not downgrade the server to `mysql_native_password`.
+-   - Set a root password and record it; it is used once, to create the application user.
+-   - Install as a Windows service named **`MySQL80`**.
+-4. Confirm the service:
+-
+-   ```powershell
+-   Get-Service MySQL80
+-   Start-Service MySQL80        # if it is stopped
+-   ```
+-
+-5. The client is not on `PATH` by default:
+-
+-   ```powershell
+-   $mysql = 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe'
+-   & $mysql --version
+-   ```
+-
+-   Either use the full path as above, or add that `bin` directory to the user `PATH` and open a
+-   new terminal.
+-
+-6. Windows-native installs are the only path where the server survives a reboot without Docker
+-   Desktop running. If both paths are installed, **only one** may bind `3306`.
++1. Install the owner-approved MySQL Server version from MySQL Community Downloads.
++2. Configure a Windows service and local-only TCP binding on `127.0.0.1:3306`. Choose
++   `caching_sha2_password` and enter the administrator password directly in the installer.
++3. Confirm the configured service name and state in Windows Services. Use the installed
++   MySQL client's `bin` path or add it to the user's PATH.
++4. If both routes are present, use distinct host ports.
+ 
+ ## 3. Create database and user
+ 
+-Connect as root (Docker: `docker exec -it devknowledge-mysql mysql -u root -p`;
+-Windows: `& $mysql -u root -p`), then:
++After Gate A approval, open a privileged administrative session against the approved server.
++For a new Docker server use `docker exec -it devknowledge-mysql mysql --protocol=socket -u root -p`.
++For the native server use the configured administrator and a local TCP connection. Enter
++passwords interactively.
+ 
+ ```sql
+ CREATE DATABASE devknowledge
+   CHARACTER SET utf8mb4
+   COLLATE utf8mb4_0900_ai_ci;
+-
+-CREATE USER 'devknowledge'@'127.0.0.1' IDENTIFIED BY 'change-me-too';
+-GRANT ALL PRIVILEGES ON devknowledge.* TO 'devknowledge'@'127.0.0.1';
+-FLUSH PRIVILEGES;
+ ```
+ 
+-Least privilege for a shared or long-lived install: give the runtime user only
+-`SELECT, INSERT, UPDATE, DELETE` on `devknowledge.*`, and keep a separate migration user with
+-DDL rights. The single-user local default above is acceptable because the account is scoped to
+-one database on loopback.
+-
+-Create the user for **`127.0.0.1`**, not `'localhost'`: on Windows `localhost` may resolve to a
+-named pipe or to `::1`, and the grant would then not apply to the TCP DSN.
+-
+-## 4. Verify the listener
++The native TCP account normally uses host `127.0.0.1`. For Docker, the published Windows
++loopback address is the client destination. The server may see a bridge peer. Before creating
++the account, attempt a host-side TCP connection on port 3307 with a temporary probe username
++and no password. Read the peer host from the server's access-denied response or approved
++server-side connection diagnostics. Use the exact observed host. If the peer cannot be
++established, inspect the published-port route before choosing the grant.
+ 
+-Do this before touching the application. It separates "database is wrong" from "DSN is wrong".
+-
+-**POSIX**
+-
+-```sh
+-docker exec devknowledge-mysql mysqladmin ping -h 127.0.0.1 -u devknowledge -p'change-me-too'
+-ss -ltn '( sport = :3306 )'
++```powershell
++mysql --protocol=TCP -h 127.0.0.1 -P 3307 --user=noteweb_host_probe --skip-password --connect-timeout=5 --execute="SELECT 1"
+ ```
+ 
+-**Windows PowerShell**
++Replace the placeholders in the following SQL in a private administrative session.
+ 
+-```powershell
+-Test-NetConnection -ComputerName 127.0.0.1 -Port 3306 -InformationLevel Quiet
+-Get-NetTCPConnection -LocalPort 3306 -State Listen |
+-  Select-Object LocalAddress, LocalPort, OwningProcess
++```sql
++CREATE USER 'devknowledge'@'<verified-client-host>' IDENTIFIED BY '<private-password>';
++GRANT ALL PRIVILEGES ON devknowledge.* TO 'devknowledge'@'<verified-client-host>';
+ ```
+ 
+-Both must report a listener bound to `127.0.0.1` (not `0.0.0.0`) and a successful ping.
++For a shared or long-lived installation, use separate runtime DML and migration DDL accounts.
++For the single-user bootstrap, scope the account to `devknowledge.*`. Recheck the grant if the
++Docker route changes.
+ 
+-Then verify the server identity and the two settings the schema depends on:
++## 4. Verify the listener
+ 
+-```sh
+-mysql -h 127.0.0.1 -P 3306 -u devknowledge -p'change-me-too' -e \
+-  "SELECT VERSION(); SHOW VARIABLES LIKE 'character_set_server'; SHOW VARIABLES LIKE 'ngram_token_size';"
+-```
++For Docker, verify the published binding with `docker port <container> 3306/tcp`. For Windows
++native, verify the configured listener with `Get-NetTCPConnection -LocalPort 3306 -State Listen`.
++Then verify the application account from the Windows host. Set `$mysqlPort` to `3307` for this
++Docker route or `3306` for the native route.
+ 
+ ```powershell
+-& $mysql -h 127.0.0.1 -P 3306 -u devknowledge -p'change-me-too' -e "SELECT VERSION(); SHOW VARIABLES LIKE 'character_set_server'; SHOW VARIABLES LIKE 'ngram_token_size';"
++Test-NetConnection -ComputerName 127.0.0.1 -Port $mysqlPort -InformationLevel Quiet
++mysql --protocol=TCP -h 127.0.0.1 -P $mysqlPort -u devknowledge -p --database=devknowledge -e "SELECT USER(), CURRENT_USER(), VERSION(), @@character_set_server;"
+ ```
+ 
+-Expected: `8.0.x`, `utf8mb4`, and a token size (`2` unless changed).
++On POSIX use the same MySQL command with the selected host port. `USER()` shows the connection
++identity. `CURRENT_USER()` must match the intended `devknowledge@<verified-client-host>` grant.
++Confirm that the server reports the approved version and `utf8mb4`. If the candidate search
++uses ngram, record `SHOW VARIABLES LIKE 'ngram_token_size'` separately.
+ 
+ ## 5. Configure the DSN
+ 
+-The DSN is read from configuration, never hardcoded:
++Use private startup configuration and substitute the selected port and application credential.
+ 
+ ```toml
+ [mysql]
+-dsn = "devknowledge:change-me-too@tcp(127.0.0.1:3306)/devknowledge?parseTime=true&charset=utf8mb4&loc=UTC"
++dsn = "devknowledge:<private-password>@tcp(127.0.0.1:<host-port>)/devknowledge?parseTime=true&charset=utf8mb4&loc=UTC"
+ ```
+ 
+-Requirements:
+-
+-- `parseTime=true`
+-- `charset=utf8mb4`
+-- `loc=UTC` (timestamps stored UTC)
+-- connection pool defaults: `MaxOpenConns=10`, `MaxIdleConns=5`, `ConnMaxLifetime=30m`
+-
+-`DEVKNOWLEDGE_MYSQL_DSN` overrides the file value. It exists so tests and verification can point
+-the binary at a scratch database or a closed port without editing configuration
+-(`docs/PLAN-PHASE0.md` §7.1, fixtures `F1` and `F2`). The file is the normal path; the variable
+-is documented, not a supported product feature.
+-
+-Do not put real credentials in a tracked file. `.env` and `*.local.toml` are ignored by
+-`.gitignore`; use `*.local.toml` for a real password.
+-
++Use `parseTime=true`, `charset=utf8mb4`, and `loc=UTC`. The pool defaults remain
++`MaxOpenConns=10`, `MaxIdleConns=5`, and `ConnMaxLifetime=30m`.
++`DEVKNOWLEDGE_MYSQL_DSN` overrides the file value for isolated local verification.
++Keep actual credentials in owner-managed private configuration outside audit snapshots.
++
+ ## 6. Connection, migration, and recovery
+ 
+ ### 6.1 Gate B connection and migration verification
+@@ -215,8 +158,8 @@ run with the v1.0 binary.
+ 
+ | # | Step | Command | Pass condition |
+ |---|---|---|---|
+-| 1 | **Create database and user** | §3 SQL | `SHOW DATABASES` lists `devknowledge`; `SELECT CURRENT_USER()` returns `devknowledge@127.0.0.1` |
+-| 2 | **Verify listener** | §4 | ping succeeds; a listener exists on `127.0.0.1:3306`; version `8.0.x`, charset `utf8mb4` |
++| 1 | **Create database and user** | §3 SQL and §4 TCP client | `devknowledge` opens and `CURRENT_USER()` confirms the intended host grant. |
++| 2 | **Verify listener and server** | §4 | TCP works on the chosen loopback port. `VERSION()` matches the approved baseline and the charset is `utf8mb4`. |
+ | 3 | **Configure DSN** | §5, then `devknowledge migrate status` | The configured database is reachable and the CLI reports the migration state, including an unapplied schema on a fresh database. |
+ | 4 | **Apply explicit migrations** | `devknowledge migrate up`, followed by `devknowledge migrate status` | The applied version matches the version expected by the binary. |
+ | 5 | **Verify health** | Start `devknowledge serve`, then request `/healthz` | `status=ok`, `db=up`, `schema=current` |
+@@ -350,8 +293,8 @@ compare once more before investigating.
+ 
+ ## 10. Notes
+ 
+-- MySQL 8.0 is required; 5.7 and MariaDB are not supported (ngram full-text and collation
+-  behavior differ).
++- Use the approved MySQL release line for Gate B. MySQL 5.7 and MariaDB are outside the
++  current compatibility plan.
+ - On Windows, `localhost` and `127.0.0.1` are not interchangeable for grants; use the TCP
+   address everywhere, including the DSN.
+ - If Docker Desktop is configured to use WSL 2, the container is reachable on `127.0.0.1` from
+diff --git a/before/docs/PLAN-PHASE0.md b/after/docs/PLAN-PHASE0.md
+index a8575d0..e1b86cb 100644
+--- a/before/docs/PLAN-PHASE0.md
++++ b/after/docs/PLAN-PHASE0.md
+@@ -3,7 +3,7 @@
+ | Field | Value |
+ |---|---|
+ | Document | Phase 0 Implementation Plan |
+-| Version | 1.5 (feasibility review) |
++| Version | 1.6 (second feasibility review) |
+ | Date | 2026-11-27 |
+ | Status | For Gate A approval |
+ 
+@@ -81,6 +81,9 @@ ADR-0001, ADR-0002, ADR-0003, ADR-0005, ADR-0006, ADR-0007, ADR-0008 and ADR-000
+ amendments; their status remains **Accepted**. ADR-0014 remains **Proposed**; its original
+ decision text is marked superseded by its own scope clarification.
+ 
++[Proposed addenda on accepted records](adr/README.md#proposed-addenda-on-accepted-records)
++are separately indexed. Their review does not alter the 11 Accepted / 3 Proposed record count.
++
+ ## 5. Toolchain baseline
+ 
+ | Tool | Baseline | Why |
+@@ -97,8 +100,10 @@ pnpm is mandatory. The repository commits **`pnpm-lock.yaml`** and no other lock
+ - `package-lock.json`, `yarn.lock`, `bun.lockb` and `bun.lock` must be absent. A
+   verification row checks this.
+ - `npm ci` is **not** a supported command and no document may use it.
+-- Provisioning: `corepack enable` then `corepack prepare pnpm@9 --activate` (POSIX) or
+-  `corepack enable; corepack prepare pnpm@9 --activate` (PowerShell).
++- In B4, choose a pnpm release compatible with the Node/Vite baseline and pin its exact
++  version in the frontend `package.json` `packageManager` field. Record the executable or
++  Corepack invocation and resolved version in verification. Use `corepack pnpm --version`
++  if Corepack is the selected launcher. Install and verify against the recorded version.
+ - Install: `pnpm install --frozen-lockfile`, which fails if `pnpm-lock.yaml` disagrees with
+   `package.json` — the reproducibility guarantee that `npm ci` was being credited with.
+ 
+@@ -116,7 +121,7 @@ the current decision status and the document findings.
+ | B4 | Vue 3 + TS + Vite + Element Plus scaffold, router, health widget | `pnpm install --frozen-lockfile`, `pnpm run type-check`, `pnpm run build` clean; widget shows live health; dev proxy works |
+ | B5 | Embedded asset integration | Production binary serves the built SPA from `go:embed` from a directory without `web/dist`. The checks verify status, content type, and asset bytes (§7 row 25 and §7.4) |
+ | B6 | Automated tests | Unit tests for config, middleware, health, reserved paths, session cookies; DB fixtures in §7.1; hardcoded-secret scan; DB integration tests skip by documented rule (§7.2) |
+-| B7 | Verification run and Gate B report | The Gate B exit checks in §8 pass from a fresh checkout on Windows and POSIX, with results recorded for approval |
++| B7 | Verification runner and Gate B report | A versioned runner executes the scriptable Gate B checks from a clean source tree on Windows and POSIX. Record the source identity, runtime versions, outputs and signed manual observations for the remaining checks. See §7.6. |
+ 
+ ### Session issuance (B2)
+ 
+@@ -253,15 +258,19 @@ content:
+    bundle. The product security rule also keeps the session value out of `localStorage` and
+    `sessionStorage`.
+ 
+-### 7.6 Verification automation proposal
++### 7.6 Verification runner and optional CI
++
++The Gate B deliverable is a versioned local runner for the existing exit rows. Return failure
++if any automated check fails. Use isolated runtime state and a disposable MySQL fixture for
++database checks, and record the exact commands and results. The owner supplies the manual
++observations and approves evidence from a clean run. Use a fresh Git checkout if available.
++Otherwise use a clean export of the reviewed source tree with a manifest and no prior build
++products. Record the checkout identity or export hash in either case.
+ 
+-First make the existing Gate B sequence repeatable on Windows and Linux with recorded command
+-outputs. A script or CI runner can execute the same matrix using private, disposable MySQL.
+-Choose the runner and funding only if needed. Compare raced Go tests on supported build
+-setups, dependency scans, and one embedded UI smoke when deciding how to automate the
+-baseline. Keep product E2E, load, renderer and failure-injection evidence in the
+-[Phase 1 plan](PLAN-PHASE1.md#4-automation-and-completion-evidence). The current Gate B exit
+-rows remain the ones in §8.
++Hosted CI can invoke the same runner after the owner selects its hosting and data exposure.
++Browser E2E, race coverage on supported environments, dependency audits, load and deterministic
++fault injection are tracked with the [Phase 1 evidence](PLAN-PHASE1.md#4-automation-and-completion-evidence).
++Gate B exit rows remain the ones in §8.
+ 
+ ## 8. Out of scope for Phase 0
+ 
+@@ -283,7 +292,7 @@ See the [Phase 1 verification candidates](DESIGN-WORKBENCH.md#phase-1-verificati
+ | Risk | Impact | Mitigation |
+ |---|---|---|
+ | Gate A becomes a rubber stamp | Architecture errors propagate into code | Explicit acceptance criteria and owner review |
+-| MySQL varies by machine | Flaky bootstrap | Pin 8.0, document DSN, scratch database per fixture |
++| MySQL varies by machine | Flaky bootstrap | Pin the owner-approved version, verify the selected TCP grant, and use a scratch database per fixture |
+ | Security middleware added late | Retrofit cost | Middleware is B2, before any feature |
+ | Gate B scope creep | Phase 0 never closes | §8 is the review checklist |
+ | Windows path semantics discovered late | Rework in Phase 1 | Test matrix written before implementation |
+@@ -293,7 +302,7 @@ See the [Phase 1 verification candidates](DESIGN-WORKBENCH.md#phase-1-verificati
+ ## 10. Definition of Done (Phase 0)
+ 
+ 1. Gate A approved; all eleven deliverables consistent.
+-2. Gate B checks pass from a fresh checkout on a clean machine, on Windows and POSIX.
++2. Gate B checks pass from a clean source tree on Windows and POSIX, as defined in §7.6.
+ 3. Docs reflect the built reality, or deviations are recorded as ADR amendments.
+ 4. No out-of-scope code exists.
+ 5. Owner signs off; no Git commit or push without explicit approval.
+diff --git a/before/docs/PLAN-PHASE1.md b/after/docs/PLAN-PHASE1.md
+index ef8cff1..e05fd5c 100644
+--- a/before/docs/PLAN-PHASE1.md
++++ b/after/docs/PLAN-PHASE1.md
+@@ -15,11 +15,11 @@ platforms. Release dates and personnel allocation remain open.
+ 
+ | Slice | Build and demonstrate | Depends on | Requirements and acceptance |
+ |---|---|---|---|
+-| P1-A Workspace and reader | Register an existing folder, browse its tree and render Markdown with local links. Check path containment, read-only behavior and readable degraded mode. Add Workbench entry points and recent reading state. | Gate B, FS and app-data evidence | FR-1–FR-5, FR-9, FR-15–FR-19, FR-24, FR-29, AC-01, AC-02, AC-05 |
++| P1-A Workspace and reader | Register an existing folder, browse its tree and render Markdown with local links. Check path containment, read-only behavior and readable degraded mode. Add Workbench entry points and recent reading state. | Gate B, FS and app-data evidence | FR-1–FR-5, FR-9, FR-15–FR-19, FR-24, FR-29. AC-01 workspace registration/read-only portion, AC-02 reader portion, AC-05 recent-position portion. |
+ | P1-B Save and editor | Edit and save an existing or blank note, restore a draft, handle external conflicts, attach images, and switch tabs and layouts without losing state. Local browsing remains usable during an index outage. | P1-A, concurrency and UI evidence | FR-3–FR-5, FR-9, FR-11, FR-20–FR-27, FR-30, AC-02–AC-04 |
+-| P1-C Search and freshness | Search all four fields under workspace and tag scope. Detect changes made outside the app. Rebuild the index and show freshness when reconciliation is pending. | P1-A, save/index contract in P1-B, search evidence | FR-5–FR-6, FR-20, FR-28, AC-01 |
++| P1-C Search and freshness | Search all four fields under workspace and tag scope. Detect changes made outside the app. Rebuild the index and show freshness when reconciliation is pending. | P1-A and P1-B, search evidence | FR-5–FR-6, FR-20, FR-28, complete AC-01 with the previous slices |
+ | P1-D Projects and rules | Bind projects, open scoped documents, combine rule inputs, and copy or download the previewed `AGENTS.md`. Save execution evidence in existing Markdown. | P1-A, P1-B, app-data evidence | FR-31–FR-36, AC-05–AC-06 |
+-| P1-E Restore and Git | Recover deleted notes, show read-only Git status/history, and run the complete local acceptance suite, including explicit migration and degraded startup. | P1-A–P1-C, filesystem and recovery evidence | FR-7–FR-11, FR-15, AC-07 and suite replay |
++| P1-E Restore and Git | Recover deleted notes, show read-only Git status/history, and run the complete local acceptance suite, including explicit migration and degraded startup. | P1-A–P1-D, filesystem and recovery evidence | FR-7–FR-11, FR-15, AC-07 and suite replay |
+ 
+ FR-12–FR-14 remain deferred to the future hybrid phase. Maintain traceability from
+ [FR and AC IDs](PRD.md#91-v10-product-acceptance) through the [API proposal](DESIGN-WORKBENCH.md#5-workbench-document-and-search-endpoints)
+@@ -34,8 +34,8 @@ or ADR invariant to the test IDs and evidence below.
+ | P1-WRITE-01 | Unit and integration | Start two app writers pointing to the same app-data root, using different ports. Then try the maintenance CLI while serving. End the holder and retry. | Only one holds the writer role. Contention precedes mutations. The lock can be reacquired after exit. | FR-10–FR-11, ADR-0003, ADR-0008 |
+ | P1-WRITE-02 | OS integration and fault injection | Save a known note. Arrange for an external writer to modify or replace it around the final check. Repeat with a missing source, supported file metadata and held handles. | No silent overwrite of external content. Either a valid save preserves the required state or the conflict remains recoverable. Capture observed OS behavior. | FR-11, FR-25–FR-27, AC-04 |
+ | P1-APP-01 | Unit and integration | Use a catalog, draft and staged image. Fail before and after publication. Load a newer format and restore a quiesced backup to a clean instance. | The previous or new valid state loads as appropriate. A newer layout produces a typed error. Private data permissions and restored draft references are intact. | FR-1, FR-17, FR-23, FR-26, FR-31–FR-35 |
+-| P1-EDIT-01 | Browser system | Run the AC-02–AC-04 flows. Include copy of the draft to a new unused destination and a failed image publication. | Positions, data and intended revision survive switches and failures. Published Markdown references a valid asset. Compare/copy/discard remain distinct. | FR-19–FR-27, FR-29–FR-30, AC-02–AC-04 |
+-| P1-RENDER-01 | Browser system and contract regression | Open Markdown with raw HTML, blocked URLs, a remote image, a Mermaid diagram and an SVG image fixture. Inspect rendered DOM, requests and fallback. | Allowed content renders. No executable user content or automatic external request. Rejected content has an in-app fallback. | FR-23–FR-24, FR-29, PRD privacy and security |
++| P1-EDIT-01 | Browser system | Run AC-02–AC-04, an unused-destination draft copy, a failed image publication, and a rename while a draft or staged image is outstanding. | Positions and revision survive failure. A successful publish references a valid asset. Compare/copy/discard remain distinct. Rename keeps the draft until it is saved or explicitly discarded. | FR-19–FR-27, FR-29–FR-30, AC-02–AC-04 |
++| P1-RENDER-01 | Browser system and contract regression | Open an existing note fixture with raw HTML and authored SVG, plus blocked URLs, a remote image and a Mermaid diagram. Inspect source, rendered DOM, requests and fallback. | Allowed content renders. Unsupported markup and images have an inert fallback. No executable user content or automatic external request. Original Markdown is unchanged. | FR-23–FR-24, FR-29, AC-02, PRD privacy and security |
+ | P1-SEARCH-01 | MySQL integration and contract | Create separate notes that match solely on filename, title, tag, and body. Include a single Chinese character, mixed Chinese/Latin, duplicate names, tag filters, and forbidden scopes. | Each allowed hit appears once with a correct plain-text snippet. Unreadable sources, snippets, and metadata are excluded. | FR-6, FR-20, FR-28, AC-01 |
+ | P1-SEARCH-02 | Integration and benchmark | Reconcile prior edits on startup, then external create/edit/delete/rename, watcher overflow, unavailable roots, and an outage during retry. Measure a 10,000-note corpus. | Events converge to disk after recovery. Unavailable roots keep the last index and surface pending freshness. Record cold-index time and search latency including the single-character fallback. | FR-6, FR-28, PRD performance |
+ | P1-INDEX-01 | Integration and fault injection, `TestIndexFailureLeavesFSApplied` | Fail the index transaction after a canonical save. Restore index availability and replay. | `FS_APPLIED` and pending state persist without a committed marker, then converge once with unchanged file bytes. | FR-11, FR-25, ADR-0003 |
+@@ -55,7 +55,7 @@ and the decision. A failed check keeps the dependent implementation decision ope
+ 
+ | Risk | Evidence required to proceed | If the check fails |
+ |---|---|---|
+-| Workspace identity and containment | P1-FS-01/02 on a real Windows volume and Linux. Report policies for junctions, 8.3 aliases, OneDrive placeholders, bind mounts, and version drift. | Keep unsupported entries inaccessible and revise the platform design or obtain scope approval. |
++| Workspace identity and containment | P1-FS-01/02 on a real Windows volume and Linux. Report policies for junctions, 8.3 aliases, OneDrive placeholders, bind mounts, and version drift. For a macOS claim, include APFS folding and same/cross-volume recovery evidence on macOS. | Keep unsupported entries inaccessible and revise the platform design or obtain scope approval. |
+ | External replacement and crashes | P1-WRITE-02, P1-INDEX-01/02, P1-TRASH-01. A deterministic test can reach each destructive boundary and verify recoverable bytes. | Change the primitive or document a narrower supported operation with owner review. |
+ | Search | P1-SEARCH-01/02. Run on a documented machine with actual query fixtures. Report median, p95, max, and the PRD targets of under 60 s for cold indexing and under 300 ms for the acceptance queries. | Try the derived token-table candidate and remeasure. Any coverage or performance change requires a PRD decision. |
+ | Editor and render safety | P1-EDIT-01 and P1-RENDER-01 with both themes, layouts, tabs and keyboard focus. Measure bundle or interaction issues when comparing libraries. | Revise renderer/layout or bring a concrete scope tradeoff to the owner. |
+diff --git a/before/docs/PRD.md b/after/docs/PRD.md
+index c255974..e4e7f94 100644
+--- a/before/docs/PRD.md
++++ b/after/docs/PRD.md
+@@ -83,7 +83,7 @@ executes Agent tasks or imports results, and task-specific exports with document
+ | Phase | Scope | Exit criteria |
+ |---|---|---|
+ | Phase 0 | Documentation baseline (Gate A), engineering bootstrap (Gate B) | Gate A approved; Gate B build/test/security checks pass |
+-| Phase 1 / Initial v1.0 | Local workbench: knowledge management, Markdown reading and editing, lightweight project center, and rule export | Local acceptance run passes from a fresh checkout, including §9.1 |
++| Phase 1 / Initial v1.0 | Local workbench: knowledge management, Markdown reading and editing, lightweight project center, and rule export | Local acceptance passes from a clean source tree, including §9.1 |
+ | Phase 2 / Future hybrid | Cloud deployment, connector, devices, remote access, replicas, sync | Separate approval, separate plan |
+ 
+ "Initial v1.0" and "Phase 1" are the same phase; "future hybrid" and "Phase 2" are the same
+@@ -163,13 +163,13 @@ reassign internal database IDs (ADR-0002 Amendment 2 and [database design](DATAB
+ | Privacy | No telemetry or application-initiated network egress in v1.0. Export produces a local file or clipboard text for the user to share. |
+ | Performance | 10,000 notes: cold index under 60 s; search under 300 ms on a mid-range laptop |
+ | Reliability | Crash during save never truncates a note; journal replay is idempotent |
+-| Portability | Windows 10/11 primary; macOS and Linux supported by the same code paths |
++| Portability | Windows desktop primary. Windows 11 is the primary verification target. Confirm availability and test evidence before claiming Windows 10, macOS, or Linux support. |
+ | Operability | One binary and one startup configuration with a MySQL DSN. Keep the workspace registry and other private application state in application data. Report actionable startup errors. |
+ | Maintainability | Module boundaries enforced by import direction; no cyclic packages |
+ 
+ ## 9. Success metrics (v1.0)
+ 
+-1. A fresh checkout builds, type-checks, and serves health in under 15 minutes of setup.
++1. A clean source tree builds, type-checks, and serves health in under 15 minutes of setup.
+ 2. Deleting and recreating the database restores search after `reindex` with no manual fixes.
+ 3. Stopping MySQL still allows reading and browsing existing notes.
+ 4. Zero path-escape findings in the documented test matrix.
+@@ -203,5 +203,6 @@ links requirements and acceptance scenarios to proposed tests.
+ - **UI detailed design:** Validate colors, contrast, dimensions, and the widths that trigger sidebar collapse and preview changes.
+ - **Local detailed design:** Specify persistence and lifecycle for project metadata, rules, drafts and session state, attachment write ordering, conflict handling at the save boundary, and how export placement is chosen.
+ - **Search engine (`Proposed`):** Compare `FULLTEXT` with explicit filename, tag, and short-term fallback behavior against a derived token table. Validate single-character and mixed CJK/Latin queries, snippet correctness, and the latency target before confirming a candidate. See [database search design](DATABASE.md#8-search-design-n3).
+-- **Portability verification:** Windows 11 is the proposed primary test platform. The extent of verified Windows 10 coverage requires an owner decision after testing and reviewing [Microsoft's lifecycle](https://learn.microsoft.com/windows/release-health/release-information).
++- **Portability verification:** Confirm Windows 10 coverage with the owner after testing and reviewing [Microsoft's lifecycle](https://learn.microsoft.com/windows/release-health/release-information). Publish macOS or Linux support after testing their filesystem behavior. Under the current conservative policy, entries flagged as reparse points, including cloud placeholders, are skipped or unavailable. This limits coverage of online-only OneDrive and similar entries. P1-FS-01 supplies evidence before changing that policy.
++- **Markdown compatibility (`Proposed`):** Preserve source Markdown containing raw HTML or authored SVG references. Render an inert fallback in reading and preview. Use representative existing notes in the AC-02 renderer fixture before confirming the behavior. See the [rendering proposal](SECURITY-MODEL.md#local-markdown-rendering-proposal).
+ - **Future hybrid:** Cloud sync conflict resolution (ADR-0012), identity provider, tenancy model, and database vendor remain deferred to Phase 2.
+diff --git a/before/docs/adr/0002-filesystem-authority.md b/after/docs/adr/0002-filesystem-authority.md
+index 8677995..31936ec 100644
+--- a/before/docs/adr/0002-filesystem-authority.md
++++ b/after/docs/adr/0002-filesystem-authority.md
+@@ -131,3 +131,14 @@ decide filesystem identity.
+ 
+ C1 (path identity), M1 (identity and rebuild alignment). Byte-level details:
+ `docs/DATABASE.md` §3, §6, §7. Enforcement: `docs/DESIGN-WORKSPACE-ACCESS.md` §3.
++
++## Proposed folding version addendum — 2026-11-27
++
++**Proposed.** A candidate `dk.pathkey.v2` encoding includes a NUL-delimited `FOLD_VERSION`
++between `PROFILE_ID` and the folded segments. The version identifies the exact fold and
++normalization implementation and its data. Record it in the local registry and alongside the
++index profile. Disagreement or a failed supported-volume conformance check blocks use of the
++old index. Rebuild and publish profile, folding version, rows and generation together after
++selecting and validating the implementation. Preserve the original path and drafts while
++reconciling any version-dependent references. The accepted v1 encoding remains unchanged
++while P1-FS-02 and this addendum are pending.
+diff --git a/before/docs/adr/0006-git-read-only.md b/after/docs/adr/0006-git-read-only.md
+index 741a1db..31c6bbb 100644
+--- a/before/docs/adr/0006-git-read-only.md
++++ b/after/docs/adr/0006-git-read-only.md
+@@ -110,6 +110,8 @@ explicit environment, so quoting and profile differences cannot change the comma
+ 
+ ### Proposed workspace-scope verification
+ 
++**Proposed addendum, 2026-11-27.** The accepted read-only command baseline remains in effect.
++
+ Git is optional for the workbench. Require a supported Git release with at least the 2.15
+ flags above. When Git is missing, the folder is outside a repository, or the command fails,
+ show the history feature unavailable with a typed reason and keep note operations usable.
+diff --git a/before/docs/adr/0007-trash-and-restore.md b/after/docs/adr/0007-trash-and-restore.md
+index b513a51..827dc1d 100644
+--- a/before/docs/adr/0007-trash-and-restore.md
++++ b/after/docs/adr/0007-trash-and-restore.md
+@@ -327,3 +327,16 @@ abandoned. Destination present with a different hash → quarantine; never overw
+ 
+ C3. Cross-references: `docs/DATABASE.md` §11; `docs/ARCHITECTURE.md` §9; permission checks in
+ `docs/DESIGN-WORKSPACE-ACCESS.md` §9.
++
++## Proposed external writer addendum — 2026-11-27
++
++**Proposed.** The X8 hash can change before path-based X9 removal. Demonstrate a platform
++primitive that either keeps the observed source protected through removal or preserves any
++displaced bytes through the operation. App-level writer exclusion and re-hashing alone cannot
++establish this against an independent writer. Apply the same requirement during replay, and
++at the final destructive boundary for rename or same-volume publication when applicable.
++
++If the target cannot meet the boundary, leave the source and any already published trash
++entry in place and return `E_DURABILITY_UNVERIFIED` with recoverable evidence. Do not treat
++an incomplete removal as a completed delete. Choose the supported primitive after P1-WRITE-02
++and P1-TRASH-01. The existing publication ordering and last-copy requirement still apply.
+diff --git a/before/docs/adr/0008-migrations-and-degraded-startup.md b/after/docs/adr/0008-migrations-and-degraded-startup.md
+index 1e698fb..bf07c21 100644
+--- a/before/docs/adr/0008-migrations-and-degraded-startup.md
++++ b/after/docs/adr/0008-migrations-and-degraded-startup.md
+@@ -79,3 +79,15 @@ be run, and a documented command that does not exist is a trap for the implement
+ ### Related review findings
+ 
+ M3.
++
++## Proposed amendment 2 — 2026-11-27
++
++**Proposed, owner decision pending.** Preserve the health schema envelope of `current` or
++`pending` and distinguish clean unapplied/older, dirty, and newer schemas by reason. Dirty
++and newer cases remain read-only. A clean older schema can suggest explicit `migrate up`, a
++dirty schema requires operator diagnosis and forward fix or rebuild, and a newer schema
++requires a compatible binary. Startup does not write DDL or force migration versions.
++The existing accepted decision remains the baseline while this elaboration is reviewed.
++
++The [database design](../DATABASE.md#9-migrations-m3) and [Phase 1 tests](../PLAN-PHASE1.md#2-test-specification)
++describe the proposed behavior and required evidence.
+diff --git a/before/docs/adr/README.md b/after/docs/adr/README.md
+index 2f71259..deb5479 100644
+--- a/before/docs/adr/README.md
++++ b/after/docs/adr/README.md
+@@ -25,6 +25,19 @@ the 2026-11-25 remediation; amendments are appended and historical text is prese
+ An amendment never changes an ADR's status by itself. A record moves between `Accepted` and
+ `Proposed` only by an owner decision recorded here.
+ 
++### Proposed addenda on accepted records
++
++The records below retain their Accepted baselines. The dated addenda are proposed and await
++owner review.
++
++| ADR | Proposed addendum | Date |
++|---|---|---|
++| 0001 | [Supported MySQL baseline](0001-stack-baseline.md#proposed-database-version-review--2026-11-27) | 2026-11-27 |
++| 0002 | [Versioned path folding](0002-filesystem-authority.md#proposed-folding-version-addendum--2026-11-27) | 2026-11-27 |
++| 0006 | [Read-only Git workspace scope](0006-git-read-only.md#proposed-workspace-scope-verification) | 2026-11-27 |
++| 0007 | [Final destructive boundary](0007-trash-and-restore.md#proposed-external-writer-addendum--2026-11-27) | 2026-11-27 |
++| 0008 | [Migration state handling](0008-migrations-and-degraded-startup.md#proposed-amendment-2--2026-11-27) | 2026-11-27 |
++
+ ## Template
+ 
+ ```

@@ -1,0 +1,28 @@
+# Build output
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+
+# Frontend
+node_modules/
+web/dist/
+web/.vite/
+
+# Local configuration and secrets
+.env
+.env.local
+*.local.toml
+
+# Application runtime state (journal, trash, caches)
+.devknowledge/
+
+# Local agent workspace state
+/.workbuddy/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

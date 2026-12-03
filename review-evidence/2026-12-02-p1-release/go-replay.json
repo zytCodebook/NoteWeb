@@ -1,0 +1,37 @@
+{
+  "database": {
+    "mode": "docker",
+    "version": "8.4.13",
+    "ngramTokenSize": 2,
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_0900_ai_ci",
+    "imageId": "sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00"
+  },
+  "durationMs": 69364,
+  "checks": [
+    {
+      "command": "go test -count=1 ./...",
+      "exitCode": 0,
+      "durationMs": 52297,
+      "packages": [
+        "?   \tdevknowledge/cmd/devknowledge\t[no test files]",
+        "ok  \tdevknowledge/internal/appdata\t0.978s",
+        "ok  \tdevknowledge/internal/config\t1.069s",
+        "ok  \tdevknowledge/internal/fsroot\t1.725s",
+        "ok  \tdevknowledge/internal/httpapi\t31.162s",
+        "?   \tdevknowledge/internal/indexstore\t[no test files]",
+        "ok  \tdevknowledge/internal/notemeta\t1.438s",
+        "ok  \tdevknowledge/internal/pathkey\t1.197s",
+        "ok  \tdevknowledge/internal/service\t15.223s",
+        "?   \tdevknowledge/migrations\t[no test files]",
+        "?   \tdevknowledge/web\t[no test files]"
+      ]
+    },
+    {
+      "command": "go vet ./...",
+      "exitCode": 0,
+      "durationMs": 3701,
+      "packages": []
+    }
+  ]
+}

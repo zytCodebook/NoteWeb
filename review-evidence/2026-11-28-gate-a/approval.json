@@ -1,0 +1,28 @@
+{
+  "gate": "A",
+  "outcome": "approved",
+  "approver": "project owner",
+  "date": "2026-11-28",
+  "timezone": "Asia/Shanghai",
+  "approval_text": "批准 Gate A，Git 仅限仓库根",
+  "approval_source": "Explicit approval in the current Codex conversation",
+  "git_scope": "Optional read-only Git for a registered root equal to the worktree root, with verified in-root Git directory, common directory, and object stores. Registered subdirectories have no Git inspection.",
+  "approved_manifest": "candidate.json",
+  "approved_digest": "5a99407da19291f9e7c5142bc72e07ef0020af70ee617ef0f624a07de4566a34",
+  "approved_file_count": 30,
+  "reviewed_originals": {
+    "archive": "reviewed-documents.zip",
+    "paths": [
+      "AGENTS.md",
+      "README.md",
+      "docs/ARCHITECTURE.md",
+      "docs/DATABASE.md",
+      "docs/DECISION-LEDGER.md",
+      "docs/LOCAL-MYSQL-SETUP.md",
+      "docs/PLAN-PHASE0.md",
+      "docs/PRD.md",
+      "docs/SECURITY-MODEL.md"
+    ],
+    "verification": "For each path in candidate.json, use the archived bytes if listed here and the working-tree bytes otherwise. Verify the exact-byte hashes and recompute the ordinal UTF-8 manifest digest."
+  }
+}

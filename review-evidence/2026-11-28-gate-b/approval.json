@@ -1,0 +1,26 @@
+{
+  "gate": "B",
+  "outcome": "approved",
+  "approver": "project owner",
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "approval_text": "批准 Gate B",
+  "approval_source": "Explicit approval in the current Codex conversation",
+  "approved_manifest": "owner-replay-20261130-174707.json",
+  "approved_digest": "eca77525fd2d0e1278d71807594d60d3da2b23241ad8f955bf1d41be2676083a",
+  "approved_file_count": 56,
+  "owner_replay": {
+    "platform": "win32/x64",
+    "passed_checks": 14,
+    "live_mysql_fixtures": ["F2_unapplied", "F3_fresh_schema"]
+  },
+  "dsh_review": {
+    "outcome": "passed",
+    "disposition_record": "REPORT.md#dsh-只读审阅与发现处置"
+  },
+  "reviewed_engineering_digest": "6701a322af40abb506ab07711354c228251649b0ea8d29ab9ed9cf098f87951e",
+  "reviewed_originals": {
+    "archive": "owner-replay-context-20261130.zip",
+    "paths": ["README.md", "docs/DECISION-LEDGER.md", "docs/PLAN-PHASE0.md"]
+  }
+}

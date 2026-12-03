@@ -1,0 +1,52 @@
+{
+  "gate": "P1-RELEASE-01",
+  "phase": "Phase 1",
+  "outcome": "approved",
+  "approver": "project owner",
+  "date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "approval_text": "正式签收",
+  "approval_source": "Explicit Owner approval via Antigravity planner bridge (2026-12-02)",
+  "production_binary_sha256": "d401a8cb33a1615e26fc4c6561bfd176213af26f914f738dbb7228fd7835c645",
+  "fixture_binary_sha256": "c3cc186407b0d249aac9b10133cb99dd10a232165bb8910339d9d4676184d92c",
+  "mysql_version": "8.4.13",
+  "mysql_image_id": "sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00",
+  "release_baseline": "Windows 11 x64",
+  "signed_decisions": [
+    {
+      "id": "ADR-0002 Amendment 4",
+      "outcome": "accepted",
+      "disposition": "The non-elevated Windows NTFS confirmation policy retains FileID verification and collision rejection.",
+      "evidence": ["release-replay.json", "go-replay.json"]
+    },
+    {
+      "id": "AC-07 trusted_git_present",
+      "outcome": "accepted-risk",
+      "disposition": "The release host had trusted Git 2.54.0.windows.1 installed and Windows Sandbox disabled. The Go HTTP tests passed for both Git routes, and Edge passed the simulated missing-Git UI check.",
+      "evidence": ["go-replay.json", "release-replay.json"]
+    }
+  ],
+  "toolchain_dispositions": [
+    {
+      "command": "pnpm install --frozen-lockfile",
+      "rerun": false,
+      "outcome": "accepted",
+      "reason": "The local store lock denied access. The workspace-installed dependencies supported the passing frontend type check and build."
+    },
+    {
+      "command": "go test -race",
+      "rerun": false,
+      "outcome": "accepted",
+      "reason": "The host lacked the gcc C compiler. The regular Go test suite and vet passed against Docker MySQL 8.4.13.",
+      "evidence": ["go-replay.json"]
+    }
+  ],
+  "evidence": [
+    "REPORT.md",
+    "go-replay.json",
+    "editor-replay.json",
+    "release-replay.json",
+    "project-replay.json",
+    "benchmark-replay.json"
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "encoding": "UTF-8, ordinal relative slash-separated paths, NUL then lowercase exact-byte SHA-256 hex then LF; SHA-256 of concatenated records",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "608733ec612ec760cd05e97a427bd0d8eca67df33c30a6e5cc7f3e4e679abe3d"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "8e945efe1533b082d4a6258d0fd861f4bd3aa06b73a94058c2f051a141c3e18e"
+    },
+    {
+      "path": "README.md",
+      "sha256": "c6b3094ec2e9411747e8d14aa4459a31ae0526fffafc462d8202bf768299285e"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "sha256": "3d80f709f5816e92d717ef83f7294b9974102882941c3a8edbcc1a22a68ad0fa"
+    },
+    {
+      "path": "docs/DATABASE.md",
+      "sha256": "07c7ff4f6b3d70bd1410b53f0d7b8c0671c45fe456de1b3ff0defa1887ae6b31"
+    },
+    {
+      "path": "docs/DECISION-LEDGER.md",
+      "sha256": "7b6913ed85f470795d8225fa03e7cc3d958420d742a24e1c9517d34da9ff043f"
+    },
+    {
+      "path": "docs/DESIGN-LOCAL-DATA.md",
+      "sha256": "a35be8477f4c6dd63ce2d8cd4e3daa9c049407e52e1db2309cd8beaac6fc8c83"
+    },
+    {
+      "path": "docs/DESIGN-WORKBENCH.md",
+      "sha256": "023841950805e0e0a64366f2b64e6fb5648b01562b1b592a6732b1bf4eebd5a1"
+    },
+    {
+      "path": "docs/DESIGN-WORKSPACE-ACCESS.md",
+      "sha256": "89a7d0e424ecfac1eb8bc5a8a6f4469ae07f500f28e36c5736e517f64040a64f"
+    },
+    {
+      "path": "docs/LOCAL-MYSQL-SETUP.md",
+      "sha256": "cfa7416020dfd5ca38d7c2eca38fe6fc0af981cc8475fc72c9abcb504b5fee9b"
+    },
+    {
+      "path": "docs/PLAN-PHASE0.md",
+      "sha256": "c8e0f562efb89eb28e03b46c68a324f7f077e214785e257c94214787ae69b0e5"
+    },
+    {
+      "path": "docs/PLAN-PHASE1.md",
+      "sha256": "3c87c455b032cf26a7cd6f88d37fbe97c80406a9e7832a532d5aa743456e3b2d"
+    },
+    {
+      "path": "docs/PRD.md",
+      "sha256": "2336380c45e7f3419c82a08d35e3b0f16327904feb61d5ae55444f81743d59db"
+    },
+    {
+      "path": "docs/PRODUCT-DISCOVERY-TRACKER.md",
+      "sha256": "cdc6dd8b47d9299a7e65c3d4439627097e6a76e61efe38c68c7455819bd3ed1f"
+    },
+    {
+      "path": "docs/SECURITY-MODEL.md",
+      "sha256": "8836432c54a79691a2e9217f66c9d7e29a7c6d6310ae191d3200c37538cf472b"
+    },
+    {
+      "path": "docs/adr/0001-stack-baseline.md",
+      "sha256": "3abcf88e4c26adb00a54924bbded68a622a3ea34415482dc58eab6676efe8ac9"
+    },
+    {
+      "path": "docs/adr/0002-filesystem-authority.md",
+      "sha256": "69dc484b48ad98fdd7881459167bd2b8e38ea1a754bab652e52a77b6aa45142b"
+    },
+    {
+      "path": "docs/adr/0003-reconciliation-journal.md",
+      "sha256": "11e7c9d551211abc2dfdb502f90de2b7bc074b1943722c58a0c7e38ba5ee778b"
+    },
+    {
+      "path": "docs/adr/0004-security-architecture.md",
+      "sha256": "c8cf483b5a523b6bcafe301cfdf84af0326709754f47a7ded1d8a9f6109967ef"
+    },
+    {
+      "path": "docs/adr/0005-workspace-registration-and-containment.md",
+      "sha256": "66161c44f1bada960cebd280fcebf6a657c87f00509688eafb957e5138135059"
+    },
+    {
+      "path": "docs/adr/0006-git-read-only.md",
+      "sha256": "d3c4c320c2cebb75cb62780d2d9ddb1c50e203e3a03dc6b283724e9138c620bd"
+    },
+    {
+      "path": "docs/adr/0007-trash-and-restore.md",
+      "sha256": "93a7aaf8b9897977a062dce222c8ecf8e78948d9d4bdddc0a908a6f99f3629e4"
+    },
+    {
+      "path": "docs/adr/0008-migrations-and-degraded-startup.md",
+      "sha256": "0324867c72bb923c996efce0fd4dab1d487022ecd5f5477fd0079bbbcda65af8"
+    },
+    {
+      "path": "docs/adr/0009-agent-governance.md",
+      "sha256": "61071b4a48f9c041d72b23929b5a17bee50804cfd4550271df4062d5f257a9e0"
+    },
+    {
+      "path": "docs/adr/0010-local-runtime-and-packaging.md",
+      "sha256": "8cc8dec5fcd196a5d77cf62e99a953dd1dc2c7eb1a9954bb056b731cd4f0957c"
+    },
+    {
+      "path": "docs/adr/0011-cloud-runtime-topology.md",
+      "sha256": "d4672eaecde64740ef2d08e1d0b30b37215032f5ee70570eda3b43983374edbe"
+    },
+    {
+      "path": "docs/adr/0012-cloud-sync-and-conflict-resolution.md",
+      "sha256": "cb46fe935f00980a5e49d2b75ebb026b11080bcbea3e5e6d3ca68f6d6ab03ec0"
+    },
+    {
+      "path": "docs/adr/0013-local-connector-and-device-identity.md",
+      "sha256": "93260216edda64832a9030560c59c0edfa8e9daab70130c477c0e6bcf0946492"
+    },
+    {
+      "path": "docs/adr/0014-workspace-storage-abstraction.md",
+      "sha256": "d334fea152684712a1f0b82cac03e5ff566be6d9ccab01e6423ae86880dbac75"
+    },
+    {
+      "path": "docs/adr/README.md",
+      "sha256": "76d1fdd7f97f2ed63a6d2aca2a2561d9830c981f39bc08a1b42fd5e5ada04174"
+    }
+  ],
+  "digest": "563169079d3bc80a1ac984ebfdc47ba62ee0c339a657bf63d363f21c004c9f27"
+}

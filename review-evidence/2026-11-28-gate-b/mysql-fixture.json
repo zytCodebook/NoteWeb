@@ -1,0 +1,22 @@
+{
+  "docker_engine": "29.8.0",
+  "image": "mysql@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00",
+  "server_version": "8.4.13",
+  "character_set": "utf8mb4",
+  "collation": "utf8mb4_0900_ai_ci",
+  "database": "dk_verify",
+  "fixtures": [
+    {
+      "platform": "win32/x64",
+      "port": 3308,
+      "runner": "passed",
+      "container_removed": true
+    },
+    {
+      "platform": "linux/x64",
+      "port": 3310,
+      "runner": "passed",
+      "container_removed": true
+    }
+  ]
+}

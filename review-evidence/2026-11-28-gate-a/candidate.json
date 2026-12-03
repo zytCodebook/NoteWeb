@@ -1,0 +1,167 @@
+{
+  "batch": "2026-11-28-gate-a",
+  "date": "2026-11-28",
+  "state": "pending-owner-approval",
+  "scope": [
+    ".gitignore",
+    "AGENTS.md",
+    "README.md",
+    "docs/**/*.md"
+  ],
+  "encoding": "UTF-8, ordinal relative slash-separated paths, NUL then lowercase exact-byte SHA-256 hex then LF; SHA-256 of concatenated records",
+  "file_count": 30,
+  "total_bytes": 383112,
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "d6d57e5037577bc92b3c980926a83d6bfc1d536029c6e1267d255a23754d55d1",
+      "bytes": 325
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "faa4cae622ea52691d1cbbc1d0bb36b042fefac7310d2cf13786cb595dfaa095",
+      "bytes": 9222
+    },
+    {
+      "path": "README.md",
+      "sha256": "d1709f560ed13c9f8d55ca5b271dc9c4812bbf29884131b16597d69d9a522d62",
+      "bytes": 7773
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "sha256": "e1eb91556c941486b34bd3688d5f385e7e9483d926dfd26b1c21910316ef5a24",
+      "bytes": 31239
+    },
+    {
+      "path": "docs/DATABASE.md",
+      "sha256": "06a2b8db30b87c9927d9103b291f5de976c9a379dd3a67c7f11f6f22e1341041",
+      "bytes": 40733
+    },
+    {
+      "path": "docs/DECISION-LEDGER.md",
+      "sha256": "b4ebc12605740fbfe4478ffbde67f0d73aa292164d510a00c79b06b513ece962",
+      "bytes": 35579
+    },
+    {
+      "path": "docs/DESIGN-LOCAL-DATA.md",
+      "sha256": "e82b6996ce69ced158d3829e885970ed7287d625007f464f656a307e52f58852",
+      "bytes": 7817
+    },
+    {
+      "path": "docs/DESIGN-WORKBENCH.md",
+      "sha256": "47c4e8d18875d4d669232163e74cbb2524fd2769a9a2d200b6a6bad8988398f6",
+      "bytes": 26982
+    },
+    {
+      "path": "docs/DESIGN-WORKSPACE-ACCESS.md",
+      "sha256": "8c14c21989b2ba370769274be84f65a1e49ff7391f3095268923d64ecfa01ae3",
+      "bytes": 16230
+    },
+    {
+      "path": "docs/LOCAL-MYSQL-SETUP.md",
+      "sha256": "08c6cb611b0ecfed63df86abfd1b89573f7e4e95eccd0f22da515f41552fe085",
+      "bytes": 15330
+    },
+    {
+      "path": "docs/PLAN-PHASE0.md",
+      "sha256": "fa811d2e80947c5a321a27a0a1d5e565b07c435c5280fe0d1916863d9a844290",
+      "bytes": 26442
+    },
+    {
+      "path": "docs/PLAN-PHASE1.md",
+      "sha256": "d95da7c617c661802462ed32edc7084f2e0960a80ca9935f16e750b095d9eb97",
+      "bytes": 16050
+    },
+    {
+      "path": "docs/PRD.md",
+      "sha256": "17219711aca04b26ba7ed45c664ad6750d45f7814d8e5039f4b33edadf71999e",
+      "bytes": 20634
+    },
+    {
+      "path": "docs/PRODUCT-DISCOVERY-TRACKER.md",
+      "sha256": "c01ca4ecd29f589f769d8f1416329735b6342061f8b36c612b7ff6bf159a255d",
+      "bytes": 16572
+    },
+    {
+      "path": "docs/SECURITY-MODEL.md",
+      "sha256": "cd09e03cd22209a0463f7a84fb51654c70a2d03be25d855cbf1f341554cd1aeb",
+      "bytes": 15015
+    },
+    {
+      "path": "docs/adr/0001-stack-baseline.md",
+      "sha256": "1ae98c58bb810c6970f8cea248cf5f88ec4f9a4911a40ff6557d7f52b8a17502",
+      "bytes": 5151
+    },
+    {
+      "path": "docs/adr/0002-filesystem-authority.md",
+      "sha256": "8639f1af4e9aaf70c486f9111b3908c074f514c18518345581857ae73b039f8b",
+      "bytes": 8670
+    },
+    {
+      "path": "docs/adr/0003-reconciliation-journal.md",
+      "sha256": "11e7c9d551211abc2dfdb502f90de2b7bc074b1943722c58a0c7e38ba5ee778b",
+      "bytes": 12245
+    },
+    {
+      "path": "docs/adr/0004-security-architecture.md",
+      "sha256": "bd845e7b68b8712502301f920989d8f8aa3075d0f7857f34398ca9f30800421a",
+      "bytes": 3424
+    },
+    {
+      "path": "docs/adr/0005-workspace-registration-and-containment.md",
+      "sha256": "66161c44f1bada960cebd280fcebf6a657c87f00509688eafb957e5138135059",
+      "bytes": 12763
+    },
+    {
+      "path": "docs/adr/0006-git-read-only.md",
+      "sha256": "e8da5f08302d007d282a1c56d811a0c441ee1b041a72434bb7529bde1ea9cf6b",
+      "bytes": 8162
+    },
+    {
+      "path": "docs/adr/0007-trash-and-restore.md",
+      "sha256": "3fc696b996435818033ae6dc8dbec6a163d81f9e5682390293c9fbe10ee41d14",
+      "bytes": 19768
+    },
+    {
+      "path": "docs/adr/0008-migrations-and-degraded-startup.md",
+      "sha256": "b13a52f77d3d6d5b312797b8573437d93d389caf4a28f66b7e9edc87aa280038",
+      "bytes": 5049
+    },
+    {
+      "path": "docs/adr/0009-agent-governance.md",
+      "sha256": "61071b4a48f9c041d72b23929b5a17bee50804cfd4550271df4062d5f257a9e0",
+      "bytes": 3659
+    },
+    {
+      "path": "docs/adr/0010-local-runtime-and-packaging.md",
+      "sha256": "8fc61ccf624f05bc424bf6755bfc61de9eb7e28c3f7afbcb0c02b71fd3cf8ab6",
+      "bytes": 2606
+    },
+    {
+      "path": "docs/adr/0011-cloud-runtime-topology.md",
+      "sha256": "d4672eaecde64740ef2d08e1d0b30b37215032f5ee70570eda3b43983374edbe",
+      "bytes": 2006
+    },
+    {
+      "path": "docs/adr/0012-cloud-sync-and-conflict-resolution.md",
+      "sha256": "cb46fe935f00980a5e49d2b75ebb026b11080bcbea3e5e6d3ca68f6d6ab03ec0",
+      "bytes": 3346
+    },
+    {
+      "path": "docs/adr/0013-local-connector-and-device-identity.md",
+      "sha256": "93260216edda64832a9030560c59c0edfa8e9daab70130c477c0e6bcf0946492",
+      "bytes": 2234
+    },
+    {
+      "path": "docs/adr/0014-workspace-storage-abstraction.md",
+      "sha256": "d334fea152684712a1f0b82cac03e5ff566be6d9ccab01e6423ae86880dbac75",
+      "bytes": 5555
+    },
+    {
+      "path": "docs/adr/README.md",
+      "sha256": "b3175cc3346c2497a85d1e1f8b973b0bf20676bbc411d2013ceb3fb68e29cba4",
+      "bytes": 2531
+    }
+  ],
+  "digest": "5a99407da19291f9e7c5142bc72e07ef0020af70ee617ef0f624a07de4566a34"
+}

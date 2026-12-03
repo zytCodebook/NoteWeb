@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>DevKnowledge</title>
+    <script type="module" crossorigin="" src="/assets/index-BxPiQWP4.js"></script>
+    <link rel="stylesheet" crossorigin="" href="/assets/index-Cbd5Kcof.css">
+  </head>
+  <body>
+    <div id="app" data-v-app=""><main class="shell"><header class="app-header"><a href="/" class="router-link-active router-link-exact-active wordmark" aria-current="page">DevKnowledge</a><span class="environment">本地实例</span></header><section class="status-section" aria-labelledby="runtime-title"><div class="section-heading"><h1 id="runtime-title">运行状态</h1><button aria-disabled="false" type="button" class="el-button"><!--v-if--><span class="">刷新</span></button></div><div class="status-card" role="status" aria-live="polite"><div class="status-row"><h2>服务</h2><span class="el-tag el-tag--info el-tag--light"><span class="el-tag__content">只读</span><!--v-if--></span></div><dl class="detail-grid"><div><dt>MySQL</dt><dd>未连接</dd></div><div><dt>数据库结构</dt><dd>待处理</dd></div></dl><p class="notice">MySQL 暂不可用。请检查本地数据库连接。</p></div></section></main></div>
+  
+
+</body></html>

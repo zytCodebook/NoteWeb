@@ -1,0 +1,352 @@
+{
+  "platform": "linux/x64",
+  "started_utc": "2026-11-28T08:46:49.958Z",
+  "checks": [
+    {
+      "name": "4 Go toolchain",
+      "status": "pass",
+      "command": "go version",
+      "exit_code": 0,
+      "stdout": "go version go1.26.6 linux/amd64\n",
+      "stderr": ""
+    },
+    {
+      "name": "5 os.Root API",
+      "status": "pass",
+      "command": "go doc os.Root",
+      "exit_code": 0,
+      "stdout": "package os // import \"os\"\n\ntype Root struct {\n\t// Has unexported fields.\n}\n    Root may be used to only access files within a single directory tree.\n\n    Methods on Root can only access files and directories beneath a root\n    directory. If any component of a file name passed to a method of Root\n    references a location outside the root, the method returns an error.\n    File names may reference the directory itself (.).\n\n    Methods on Root will follow symbolic links, but symbolic links may not\n    reference a location outside the root. Symbolic links must not be absolute.\n\n    Methods on Root do not prohibit traversal of filesystem boundaries, Linux\n    bind mounts, /proc special files, or access to Unix device files.\n\n    Methods on Root are safe to be used from multiple goroutines simultaneously.\n\n    On most platforms, creating a Root opens a file descriptor or handle\n    referencing the directory. If the directory is moved, methods on Root\n    reference the original directory in its new location.\n\n    Root's behavior differs on some platforms:\n\n      - When GOOS=windows, file names may not reference Windows reserved device\n        names such as NUL and COM1.\n      - On Unix, Root.Chmod, Root.Chown, and Root.Chtimes are vulnerable to a\n        race condition. If the target of the operation is changed from a regular\n        file to a symlink while the operation is in progress, the operation may\n        be performed on the link rather than the link target.\n      - When GOOS=js, Root is vulnerable to TOCTOU (time-of-check-time-of-use)\n        attacks in symlink validation, and cannot ensure that operations will\n        not escape the root.\n      - When GOOS=plan9 or GOOS=js, Root does not track directories across\n        renames. On these platforms, a Root references a directory name,\n        not a file descriptor.\n      - WASI preview 1 (GOOS=wasip1) does not support Root.Chmod.\n\nfunc OpenRoot(name string) (*Root, error)\nfunc (r *Root) Chmod(name string, mode FileMode) error\nfunc (r *Root) Chown(name string, uid, gid int) error\nfunc (r *Root) Chtimes(name string, atime time.Time, mtime time.Time) error\nfunc (r *Root) Close() error\nfunc (r *Root) Create(name string) (*File, error)\nfunc (r *Root) FS() fs.FS\nfunc (r *Root) Lchown(name string, uid, gid int) error\nfunc (r *Root) Link(oldname, newname string) error\nfunc (r *Root) Lstat(name string) (FileInfo, error)\nfunc (r *Root) Mkdir(name string, perm FileMode) error\nfunc (r *Root) MkdirAll(name string, perm FileMode) error\nfunc (r *Root) Name() string\nfunc (r *Root) Open(name string) (*File, error)\nfunc (r *Root) OpenFile(name string, flag int, perm FileMode) (*File, error)\nfunc (r *Root) OpenRoot(name string) (*Root, error)\nfunc (r *Root) ReadFile(name string) ([]byte, error)\nfunc (r *Root) Readlink(name string) (string, error)\nfunc (r *Root) Remove(name string) error\nfunc (r *Root) RemoveAll(name string) error\nfunc (r *Root) Rename(oldname, newname string) error\nfunc (r *Root) Stat(name string) (FileInfo, error)\nfunc (r *Root) Symlink(oldname, newname string) error\nfunc (r *Root) WriteFile(name string, data []byte, perm FileMode) error\n",
+      "stderr": ""
+    },
+    {
+      "name": "B4 Node toolchain",
+      "status": "pass",
+      "command": "node --version",
+      "exit_code": 0,
+      "stdout": "v24.16.0\n",
+      "stderr": ""
+    },
+    {
+      "name": "B4 pnpm toolchain",
+      "status": "pass",
+      "command": "corepack pnpm --version",
+      "exit_code": 0,
+      "stdout": "12.23.0\n",
+      "stderr": ""
+    },
+    {
+      "name": "6 Lockfile policy",
+      "status": "pass",
+      "lockfiles": [
+        "pnpm-lock.yaml"
+      ]
+    },
+    {
+      "name": "7 Frozen dependencies",
+      "status": "pass",
+      "command": "corepack pnpm install --frozen-lockfile",
+      "exit_code": 0,
+      "stdout": "✓ Lockfile passes supply-chain policies (verified 15m ago)\nLockfile is up to date, resolution step is skipped\nPackages are hard linked from the content-addressable store to the virtual store.\n  Content-addressable store is at: /tmp/.pnpm-store/v11\n  Virtual store is at:             node_modules/.pnpm\nPackages: +115\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\nProgress: resolved 115, reused 115, downloaded 0, added 115, done\n\ndependencies:\n+ element-plus 2.14.8\n+ vue 3.5.46\n+ vue-router 5.5.3\n\ndevDependencies:\n+ @vitejs/plugin-vue 6.0.11\n+ typescript 5.9.3\n+ vite 8.4.0\n+ vue-tsc 3.3.14\n\nDone in 376ms using pnpm v12.23.0\n",
+      "stderr": ""
+    },
+    {
+      "name": "8 Type check",
+      "status": "pass",
+      "command": "corepack pnpm run type-check",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "$ vue-tsc --noEmit\n"
+    },
+    {
+      "name": "9 Frontend build",
+      "status": "pass",
+      "command": "corepack pnpm run build",
+      "exit_code": 0,
+      "stdout": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 1603 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.44 kB │ gzip:  0.28 kB\ndist/assets/index-Cbd5Kcof.css   38.30 kB │ gzip:  5.89 kB\ndist/assets/index-BxPiQWP4.js   139.07 kB │ gzip: 53.70 kB\n\n✓ built in 188ms\n",
+      "stderr": "$ vite build\n"
+    },
+    {
+      "name": "1 Backend build",
+      "status": "pass",
+      "command": "go build ./...",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "2 Backend vet",
+      "status": "pass",
+      "command": "go vet ./...",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "3, 10–13, 15–26, 31 Go verification",
+      "status": "pass",
+      "command": "go test -count=1 -v ./...",
+      "exit_code": 0,
+      "stdout": "?   \tdevknowledge/cmd/devknowledge\t[no test files]\n=== RUN   TestLoad\n--- PASS: TestLoad (0.00s)\n=== RUN   TestConfigurationErrors\n--- PASS: TestConfigurationErrors (0.00s)\nPASS\nok  \tdevknowledge/internal/config\t0.002s\n?   \tdevknowledge/internal/fsroot\t[no test files]\n=== RUN   TestEmbeddedAssets\n--- PASS: TestEmbeddedAssets (1.30s)\n=== RUN   TestBundleCredentialScan\n--- PASS: TestBundleCredentialScan (0.01s)\n=== RUN   TestMySQLBootstrap\n=== RUN   TestMySQLBootstrap/F2_unapplied\n=== RUN   TestMySQLBootstrap/F3_fresh_schema\n--- PASS: TestMySQLBootstrap (1.63s)\n    --- PASS: TestMySQLBootstrap/F2_unapplied (0.06s)\n    --- PASS: TestMySQLBootstrap/F3_fresh_schema (0.25s)\n=== RUN   TestHostValidation\n--- PASS: TestHostValidation (0.00s)\n=== RUN   TestSessionOriginForeign\n--- PASS: TestSessionOriginForeign (0.00s)\n=== RUN   TestSessionOriginMatch\n--- PASS: TestSessionOriginMatch (0.00s)\n=== RUN   TestSessionOriginAbsent\n--- PASS: TestSessionOriginAbsent (0.00s)\n=== RUN   TestSessionSecFetchSite\n--- PASS: TestSessionSecFetchSite (0.00s)\n=== RUN   TestOriginValidation\n--- PASS: TestOriginValidation (0.00s)\n=== RUN   TestOriginMissing\n--- PASS: TestOriginMissing (0.00s)\n=== RUN   TestCSRFRequired\n=== RUN   TestCSRFRequired/missing\n=== RUN   TestCSRFRequired/mismatched\n=== RUN   TestCSRFRequired/unsigned\n=== RUN   TestCSRFRequired/valid\n--- PASS: TestCSRFRequired (0.00s)\n    --- PASS: TestCSRFRequired/missing (0.00s)\n    --- PASS: TestCSRFRequired/mismatched (0.00s)\n    --- PASS: TestCSRFRequired/unsigned (0.00s)\n    --- PASS: TestCSRFRequired/valid (0.00s)\n=== RUN   TestSessionCookieAttributes\n--- PASS: TestSessionCookieAttributes (0.00s)\n=== RUN   TestSessionValueNotDisclosed\n--- PASS: TestSessionValueNotDisclosed (0.00s)\n=== RUN   TestReservedPaths\n=== RUN   TestReservedPaths//.git/config\n=== RUN   TestReservedPaths//.env\n=== RUN   TestReservedPaths//api/unknown\n=== RUN   TestReservedPaths//%2e%2e/index.html\n=== RUN   TestReservedPaths//assets/absent.js\n--- PASS: TestReservedPaths (0.00s)\n    --- PASS: TestReservedPaths//.git/config (0.00s)\n    --- PASS: TestReservedPaths//.env (0.00s)\n    --- PASS: TestReservedPaths//api/unknown (0.00s)\n    --- PASS: TestReservedPaths//%2e%2e/index.html (0.00s)\n    --- PASS: TestReservedPaths//assets/absent.js (0.00s)\n=== RUN   TestMutationHandlerNotReachedWhenDBDown\n--- PASS: TestMutationHandlerNotReachedWhenDBDown (0.00s)\nPASS\nok  \tdevknowledge/internal/httpapi\t2.947s\n?   \tdevknowledge/internal/indexstore\t[no test files]\n=== RUN   TestSchemaVersion\n=== RUN   TestSchemaVersion/Unapplied\n=== RUN   TestSchemaVersion/Behind\n=== RUN   TestSchemaVersion/Dirty\n=== RUN   TestSchemaVersion/Ahead\n=== RUN   TestSchemaVersion/Current\n--- PASS: TestSchemaVersion (0.00s)\n    --- PASS: TestSchemaVersion/Unapplied (0.00s)\n    --- PASS: TestSchemaVersion/Behind (0.00s)\n    --- PASS: TestSchemaVersion/Dirty (0.00s)\n    --- PASS: TestSchemaVersion/Ahead (0.00s)\n    --- PASS: TestSchemaVersion/Current (0.00s)\n=== RUN   TestWriteRejectedWhenDBDown\n--- PASS: TestWriteRejectedWhenDBDown (0.00s)\nPASS\nok  \tdevknowledge/internal/service\t0.002s\n?   \tdevknowledge/migrations\t[no test files]\n?   \tdevknowledge/web\t[no test files]\n",
+      "stderr": ""
+    },
+    {
+      "name": "B5 Embedded binary build",
+      "status": "pass",
+      "command": "go build -o bin/devknowledge ./cmd/devknowledge",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "14 Cloud mode rejection",
+      "status": "pass",
+      "command": "devknowledge serve",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "{\"time\":\"2026-11-28T16:47:22.060796016+08:00\",\"level\":\"ERROR\",\"msg\":\"cloud mode is unsupported in this build\"}\n"
+    },
+    {
+      "name": "B4 Vite health proxy",
+      "status": "pass",
+      "command": "node --input-type=module -e import { createServer } from 'vite'\nconst server = await createServer({ server: { port: 0, strictPort: true }, logLevel: \"error\" })\ntry {\n  await server.listen()\n  const port = server.httpServer.address().port\n  const response = await fetch(\"http://127.0.0.1:\" + port + \"/healthz\")\n  const health = await response.json()\n  if (!response.ok || health.status !== \"degraded\" || health.db !== \"down\") throw new Error(\"proxy health mismatch\")\n  console.log(\"Vite proxy returned live loopback health\")\n} finally { await server.close() }",
+      "exit_code": 0,
+      "stdout": "Vite proxy returned live loopback health\n",
+      "stderr": ""
+    }
+  ],
+  "manual": [
+    "Independent read-only review",
+    "Owner clean-run replay and approval"
+  ],
+  "source": {
+    "method": "manifest-verified clean export",
+    "files": [
+      {
+        "path": ".gitignore",
+        "sha256": "d6d57e5037577bc92b3c980926a83d6bfc1d536029c6e1267d255a23754d55d1"
+      },
+      {
+        "path": "AGENTS.md",
+        "sha256": "6597e0ede7c312206da0a0cd15c229c2074aa1109a24807026264e151e7709ee"
+      },
+      {
+        "path": "README.md",
+        "sha256": "c093f4d4f6f97fcadef85d157a414ce8b37f31e82fec18bcb35ff0e146cf9bca"
+      },
+      {
+        "path": "cmd/devknowledge/main.go",
+        "sha256": "8433e340810f0784d8c33f2d6362f9692fc4fbfbaf291e3c0906123297a3e502"
+      },
+      {
+        "path": "docs/ARCHITECTURE.md",
+        "sha256": "a43e3218c6375be606356a8b57b587cef9695b1bdcf738661d515b7298923d02"
+      },
+      {
+        "path": "docs/DATABASE.md",
+        "sha256": "b6f7d1c54d3d6196f50ac6083731ac93b68cd1c420ba7471f68603dc88c4d634"
+      },
+      {
+        "path": "docs/DECISION-LEDGER.md",
+        "sha256": "43d57d02ddd1a91319fe183b29c7ab81584a5a67f7b442ca7e603b3ee2388569"
+      },
+      {
+        "path": "docs/DESIGN-LOCAL-DATA.md",
+        "sha256": "e82b6996ce69ced158d3829e885970ed7287d625007f464f656a307e52f58852"
+      },
+      {
+        "path": "docs/DESIGN-WORKBENCH.md",
+        "sha256": "47c4e8d18875d4d669232163e74cbb2524fd2769a9a2d200b6a6bad8988398f6"
+      },
+      {
+        "path": "docs/DESIGN-WORKSPACE-ACCESS.md",
+        "sha256": "8c14c21989b2ba370769274be84f65a1e49ff7391f3095268923d64ecfa01ae3"
+      },
+      {
+        "path": "docs/LOCAL-MYSQL-SETUP.md",
+        "sha256": "d22f509b9905e23691ebe839c1d199e1971d094320153bb47bb887180a92d857"
+      },
+      {
+        "path": "docs/PLAN-PHASE0.md",
+        "sha256": "6dd80c6f3747e63df4d3dd9e25cba4abb51666a33c9692922eb32760464365c0"
+      },
+      {
+        "path": "docs/PLAN-PHASE1.md",
+        "sha256": "d95da7c617c661802462ed32edc7084f2e0960a80ca9935f16e750b095d9eb97"
+      },
+      {
+        "path": "docs/PRD.md",
+        "sha256": "8ca7120b189b5ba476ab83fc0843832728ee69769cd68bd6df29c85371ddd87e"
+      },
+      {
+        "path": "docs/PRODUCT-DISCOVERY-TRACKER.md",
+        "sha256": "c01ca4ecd29f589f769d8f1416329735b6342061f8b36c612b7ff6bf159a255d"
+      },
+      {
+        "path": "docs/SECURITY-MODEL.md",
+        "sha256": "d203d0dce9927c006cdeb2511909087cbb887eca2b3499525daad67fdd54552f"
+      },
+      {
+        "path": "docs/adr/0001-stack-baseline.md",
+        "sha256": "1ae98c58bb810c6970f8cea248cf5f88ec4f9a4911a40ff6557d7f52b8a17502"
+      },
+      {
+        "path": "docs/adr/0002-filesystem-authority.md",
+        "sha256": "8639f1af4e9aaf70c486f9111b3908c074f514c18518345581857ae73b039f8b"
+      },
+      {
+        "path": "docs/adr/0003-reconciliation-journal.md",
+        "sha256": "11e7c9d551211abc2dfdb502f90de2b7bc074b1943722c58a0c7e38ba5ee778b"
+      },
+      {
+        "path": "docs/adr/0004-security-architecture.md",
+        "sha256": "bd845e7b68b8712502301f920989d8f8aa3075d0f7857f34398ca9f30800421a"
+      },
+      {
+        "path": "docs/adr/0005-workspace-registration-and-containment.md",
+        "sha256": "66161c44f1bada960cebd280fcebf6a657c87f00509688eafb957e5138135059"
+      },
+      {
+        "path": "docs/adr/0006-git-read-only.md",
+        "sha256": "e8da5f08302d007d282a1c56d811a0c441ee1b041a72434bb7529bde1ea9cf6b"
+      },
+      {
+        "path": "docs/adr/0007-trash-and-restore.md",
+        "sha256": "3fc696b996435818033ae6dc8dbec6a163d81f9e5682390293c9fbe10ee41d14"
+      },
+      {
+        "path": "docs/adr/0008-migrations-and-degraded-startup.md",
+        "sha256": "b13a52f77d3d6d5b312797b8573437d93d389caf4a28f66b7e9edc87aa280038"
+      },
+      {
+        "path": "docs/adr/0009-agent-governance.md",
+        "sha256": "61071b4a48f9c041d72b23929b5a17bee50804cfd4550271df4062d5f257a9e0"
+      },
+      {
+        "path": "docs/adr/0010-local-runtime-and-packaging.md",
+        "sha256": "8fc61ccf624f05bc424bf6755bfc61de9eb7e28c3f7afbcb0c02b71fd3cf8ab6"
+      },
+      {
+        "path": "docs/adr/0011-cloud-runtime-topology.md",
+        "sha256": "d4672eaecde64740ef2d08e1d0b30b37215032f5ee70570eda3b43983374edbe"
+      },
+      {
+        "path": "docs/adr/0012-cloud-sync-and-conflict-resolution.md",
+        "sha256": "cb46fe935f00980a5e49d2b75ebb026b11080bcbea3e5e6d3ca68f6d6ab03ec0"
+      },
+      {
+        "path": "docs/adr/0013-local-connector-and-device-identity.md",
+        "sha256": "93260216edda64832a9030560c59c0edfa8e9daab70130c477c0e6bcf0946492"
+      },
+      {
+        "path": "docs/adr/0014-workspace-storage-abstraction.md",
+        "sha256": "d334fea152684712a1f0b82cac03e5ff566be6d9ccab01e6423ae86880dbac75"
+      },
+      {
+        "path": "docs/adr/README.md",
+        "sha256": "b3175cc3346c2497a85d1e1f8b973b0bf20676bbc411d2013ceb3fb68e29cba4"
+      },
+      {
+        "path": "go.mod",
+        "sha256": "c8e3be8333e34f762871e532b9eeec8b3d9783fa19ec1b149e0f5bb0893d70d5"
+      },
+      {
+        "path": "go.sum",
+        "sha256": "ed399bebcfe728c96364510c28dc22f914ee05ce7fad373037bef7d648e872b3"
+      },
+      {
+        "path": "internal/config/config.go",
+        "sha256": "bcc4314e9037135ee3545f29dd8d3fd12787cb9b96b81912e4a674419d7b76b2"
+      },
+      {
+        "path": "internal/config/config_test.go",
+        "sha256": "f7ded6468bd79fa8a19780eda076cb5104d1454f7e495fd6db97b47b13276658"
+      },
+      {
+        "path": "internal/fsroot/surface.go",
+        "sha256": "d1efad3cd46a8db2c9e182b7e1d062d14af3d4803257960743a1e16cde6d0a57"
+      },
+      {
+        "path": "internal/httpapi/runtime_test.go",
+        "sha256": "6194a97d1217a99fc72b55c8089514373d431911e234b69e5eaaa7bb83e1919b"
+      },
+      {
+        "path": "internal/httpapi/server.go",
+        "sha256": "7906ad8e251614ca4bbc3146b436f22d25440bdd4748e553c2e0f46c770d66be"
+      },
+      {
+        "path": "internal/httpapi/server_test.go",
+        "sha256": "315202fa7ed1bfd64ae1bd127e9ad51b192c17cc172636f481aba665f1cc5865"
+      },
+      {
+        "path": "internal/indexstore/mysql.go",
+        "sha256": "29767ee5de5ec0cf105b659a68b2b28abbe7e2620023243bf07b08a6abfbedf2"
+      },
+      {
+        "path": "internal/service/health.go",
+        "sha256": "c0dde8991508c78bf3b326c9fb70edf3e658132592ca6dfca8378fd1f16e577f"
+      },
+      {
+        "path": "internal/service/health_test.go",
+        "sha256": "139c7bf57daca632c529c5c317aeb5d58d32c5f6419d2f865c32ef32bed6093f"
+      },
+      {
+        "path": "migrations/000001_create_app_meta.down.sql",
+        "sha256": "bda576574b1446aaea7e9377b153f704a76cc4b299e34698d4977eac7abb4fc1"
+      },
+      {
+        "path": "migrations/000001_create_app_meta.up.sql",
+        "sha256": "e9cd2449772fdc77d67209f56011492b5f1436c09428347a00f12120b70a4e99"
+      },
+      {
+        "path": "migrations/migrations.go",
+        "sha256": "0f799529dd976b9aff7779ad60c78edfc3195c6843bf9fb03604bbe8570151e8"
+      },
+      {
+        "path": "scripts/verify-gate-b.mjs",
+        "sha256": "98e20cd50f8fa960b92e449a2ab241f4c110d814f003b26715fb2bf8e9d224d0"
+      },
+      {
+        "path": "web/embed.go",
+        "sha256": "f74c8f118c48e5b0e946e7fba0309338010494640ca3c037bf0233d290a9b6df"
+      },
+      {
+        "path": "web/index.html",
+        "sha256": "62a32fe9436907e3fcd07010c68cdb32dd243bdfcc19bc52b4ab3f1581519f12"
+      },
+      {
+        "path": "web/package.json",
+        "sha256": "0922958ba4aa827b9a38760d73c8837ae5bcd2637ff0232b19e0a30201f50d8b"
+      },
+      {
+        "path": "web/pnpm-lock.yaml",
+        "sha256": "6c68fc1f0114e1e7a6bb7fa3b8bcaf9b43979e074cbc792329276dde37807212"
+      },
+      {
+        "path": "web/src/App.vue",
+        "sha256": "7e43f2cd82eeb12b4e84fbd1b66f48f75b25bab0788cc749c06122de748cf058"
+      },
+      {
+        "path": "web/src/HealthView.vue",
+        "sha256": "8085ee1e624eb8f42050bc63c10d81518591729f2eae7401fcfe7ad774f5655a"
+      },
+      {
+        "path": "web/src/main.ts",
+        "sha256": "34512b8d5d5df78cb48567330379fef24d78995b4a1675fcf842ea17dad369cd"
+      },
+      {
+        "path": "web/src/style.css",
+        "sha256": "7ad0aa0b12a9b153a7078e25eeae671f5ca0c62b0de57723ef3cb3623ef05cc6"
+      },
+      {
+        "path": "web/tsconfig.json",
+        "sha256": "efd3216e906ce215de12d79fc1d6881c9b14479a6b32b97081bb1a183f405dc2"
+      },
+      {
+        "path": "web/vite.config.ts",
+        "sha256": "c18fa94ef4c479e94bd6b1bbee63ccf125dff4ce6b0de873f5c5f0bd31286e29"
+      }
+    ],
+    "sha256": "6701a322af40abb506ab07711354c228251649b0ea8d29ab9ed9cf098f87951e"
+  },
+  "automated_status": "passed"
+}

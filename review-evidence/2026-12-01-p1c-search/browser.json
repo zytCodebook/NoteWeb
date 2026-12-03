@@ -1,0 +1,12 @@
+{
+  "mode": "browser",
+  "database": "8.0.42",
+  "runtime": "Edge against the embedded Go fixture binary",
+  "restrictedRunner": true,
+  "checks": [
+    "Workbench global search, filename match and open, Ctrl+K, Esc and unfocused query gate",
+    "Workspace scoping, single Han and body snippets, tag-only filters, cross-workspace navigation and dirty buffer retention",
+    "Cursor pagination, late-response discard and actual unconfirmed workspace exclusion",
+    "External reconciliation, clean tab refresh, dirty tab conflict and unavailable workspace exclusion"
+  ]
+}
